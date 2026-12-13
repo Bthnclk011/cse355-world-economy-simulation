@@ -1,0 +1,40 @@
+
+##### Nominal USD (current)
+Free run (fit 2000–2009) error:
+  USA       2010:   +6% 2012:   +8% 2015:  +10% 2019:  +12%
+  China     2010:   -5% 2012:   -5% 2015:  +21% 2019:  +83%
+  Germany   2010:  +21% 2012:  +37% 2015:  +81% 2019: +114%
+  Turkey    2010:  +21% 2012:  +44% 2015: +129% 2019: +361%
+  RoW       2010:   +8% 2012:  +14% 2015:  +65% 2019: +105%
+One year ahead (refit on the last 10 years every year) error:
+  USA       mean |error| 2.6%, worst +6%
+  China     mean |error| 14.8%, worst +31%
+  Germany   mean |error| 10.2%, worst +21%
+  Turkey    mean |error| 19.7%, worst +28%
+  RoW       mean |error| 10.4%, worst +27%
+All countries (201), free run:
+  2010: within 5%  35, within 10%  77, median 14%
+  2012: within 5%  20, within 10%  53, median 22%
+  2015: within 5%  10, within 10%  22, median 68%
+  2019: within 5%   4, within 10%  10, median 137%
+All countries, one year ahead: 26% of forecasts within 5%, 44% within 10%
+
+##### Real (constant 2015 USD)
+Free run (fit 2000–2009) error:
+  USA       2010:   +4% 2012:   +5% 2015:   +3% 2019:   +2%
+  China     2010:   +0% 2012:   +5% 2015:  +15% 2019:  +35%
+  Germany   2010:   +1% 2012:   -1% 2015:   -3% 2019:   -6%
+  Turkey    2010:   +6% 2012:   +1% 2015:   -2% 2019:   +3%
+  RoW       2010:   +3% 2012:   +4% 2015:   +6% 2019:   +9%
+One year ahead (refit on the last 10 years every year) error:
+  USA       mean |error| 2.2%, worst +4%
+  China     mean |error| 4.3%, worst +7%
+  Germany   mean |error| 1.3%, worst -3%
+  Turkey    mean |error| 3.3%, worst +8%
+  RoW       mean |error| 1.3%, worst +3%
+All countries (197), free run:
+  2010: within 5% 107, within 10% 161, median 4%
+  2012: within 5%  78, within 10% 123, median 7%
+  2015: within 5%  51, within 10%  92, median 11%
+  2019: within 5%  41, within 10%  70, median 18%
+All countries, one year ahead: 64% of forecasts within 5%, 88% within 10%

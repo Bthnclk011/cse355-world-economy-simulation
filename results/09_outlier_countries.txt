@@ -1,0 +1,26 @@
+Countries: 197, of which 88 above 50 billion USD
+
+Within 10% in 2019: 70 / 197 | large economies: 37 / 88
+
+Top 20 outliers among large economies (2019 error; + = model over-predicted):
+  Country                        2012   2015   2019  trend growth → actual 2010-19
+  Azerbaijan                     +58%  +134%  +346%   17.7% →  1.6%
+  Venezuela, RB                   +9%   +38%  +315%    5.1% → -8.7%
+  Libya                          +30%  +143%  +138%    5.3% → -2.7%
+  Angola                         +18%   +43%  +115%   10.3% →  2.5%
+  Ukraine                        +28%   +87%  +109%    5.7% → -0.0%
+  Qatar                           +1%   +29%  +107%   13.5% →  5.0%
+  Macao SAR, China                -8%   +51%  +106%   11.6% →  4.8%
+  Sudan                          +49%   +59%   +97%    5.2% → -1.0%
+  Belarus                        +14%   +46%   +92%    8.2% →  1.8%
+  Kuwait                         +23%   +48%   +89%    7.2% →  1.9%
+  Greece                         +53%   +73%   +88%    3.5% → -2.1%
+  Myanmar                        +18%   +34%   +69%   12.6% →  7.1%
+  Kazakhstan                     +15%   +33%   +62%    8.8% →  4.5%
+  Russian Federation             +15%   +37%   +61%    6.0% →  2.0%
+  Cuba                           +14%   +27%   +56%    6.4% →  2.1%
+  Nigeria                         +8%   +16%   +52%    7.8% →  3.6%
+  Iran, Islamic Rep.             +16%   +31%   +51%    4.9% →  1.2%
+  Bulgaria                       +20%   +36%   +51%    5.7% →  2.0%
+  Argentina                       +4%   +16%   +45%    4.6% →  1.3%
+  Cote d'Ivoire                  -11%   -30%   -44%    0.8% →  6.2%

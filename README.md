@@ -1,0 +1,94 @@
+# Numerical Analysis of a World Economy Simulation
+
+Term project for CSE 355 Numerical Analysis in Computer Engineering.
+
+We build a simple world economy model that learns from real data, settles into equilibrium every year and can be run forward in time. The central question: **in a simulation like this, where does the error come from, and how can it be kept under control?**
+
+## Model
+
+- **Blocs:** USA, EU (27 members), China, Turkey, Rest of the World (RoW)
+- **Sectors:** Goods (agriculture + industry, ISIC A–F) and Services (ISIC G–T)
+- **Structure:** Leontief input-output model, `(I − A) x = d`. The matrix A is computed from the OECD ICIO tables (10×10).
+- **Closed model:** households join the model (income → consumption → output loop), 15×15.
+- **Dynamic model:** output follows its own trend; each year a share `k` of the gap to the output that demand requires is closed.
+- **Training:** 2000–2009. **Test:** 2010–2019.
+
+## Results so far
+
+| Finding | Result | Source |
+|---|---|---|
+| Settling into equilibrium | Closed model ρ = 0.835, stable between 0.834 and 0.837 over 20 years. The theoretical number of rounds (128) matches the measurement exactly | `results/10_*` |
+| Explosion limit | If the propensity to consume rises by ~70%, ρ > 1 and there is no economic equilibrium | `results/10_*` |
+| Zigzag limit | Zigzag and explosion above ω > 1.38 (static) and k > 1.95 (dynamic), exactly as theory predicts | `results/10_*`, `results/12_*` |
+| Measurement error | Mean 2019 error is 137% in US dollars and 11% with real (deflated) data | `results/10_*` |
+| Forecast (open model) | 2019 mean error 10.5%, 7 of 10 series within 10%; 2.5% when refitted every year | `results/10_*` |
+| Dynamic model | k calibrated with Newton's method (k ≈ 0.40); 2.0% error in 2010, 11.2% in 2019 | `results/12_*` |
+| Production structure | 2009 matrix + actual demand: 1.7–4.6% error over 10 years | `results/10_*` |
+| Consumption vs investment | Consumption is predictable (3–10% in 2019), investment is not (China +59%) | `results/11_*` |
+| Functional form | Exponential, quadratic, logistic and convergence forms compared; the simplest (exponential) is the most robust. The logistic parameters cannot be identified from the data (condition number → ∞) | `results/08_*` |
+| Outlier countries | Oil exporters (2014), Venezuela, Libya, Ukraine, Greece, Argentina… | `results/09_*` |
+
+Pretests (`analysis/pretests`) use World Bank data; the main tests (`analysis/icio`) use OECD ICIO data.
+
+## Repository layout
+
+```
+run_all.py                  runs every analysis, writes the output to results/
+data/
+  download.py               downloads the raw data (ICIO ~520 MB, not in the repository)
+  aggregate.py              aggregates the ICIO tables into 5 blocs x 2 sectors
+  export_csv.py             exports the aggregated data as CSV for the teams
+  raw/world_bank/           World Bank data (in the repository)
+  raw/icio/                 OECD ICIO zip files (ignored by git)
+  processed/icio_agg/       aggregated ICIO data, one file per year (in the repository)
+  processed/csv/            matrices and time series for the teams
+analysis/
+  pretests/01–09            pretests with World Bank data
+  icio/10–12                model, stability, forecast and dynamic model with ICIO data
+results/                    output of each analysis
+```
+
+## Running
+
+```
+pip install -r requirements.txt
+python run_all.py
+```
+
+The aggregated data is in the repository, so downloading ICIO is not needed. To re-aggregate from the raw tables:
+
+```
+python data/download.py icio
+python run_all.py --aggregate
+```
+
+## Data for the teams (`data/processed/csv`)
+
+| File | Content |
+|---|---|
+| `labels.csv` | Bloc and sector names of the 10 rows |
+| `A_2009.csv` | Open model coefficient matrix (10×10) |
+| `M_2009_closed.csv`, `e_2009_closed.csv` | Closed model matrix (15×15) and exogenous demand |
+| `demand_nominal.csv`, `output_nominal.csv` | Final demand and output, 2000–2019 (million current USD) |
+| `real_factor.csv` | Factors that convert to real prices (World Bank GDP deflator) |
+
+Gaussian elimination, LU, Jacobi, Gauss-Seidel and the power method are to be implemented by hand by the team; the NumPy solutions in these scripts serve only as a reference.
+
+## Team split
+
+| Pair | Topic | Course topics |
+|---|---|---|
+| 1 | Data, model, forecast, outlier countries | Least squares, error analysis |
+| 2 | Solvers: Gaussian elimination, LU, Jacobi, Gauss-Seidel and their comparison | Linear systems, iterative methods |
+| 3 | Stability: ρ, explosion and zigzag limits, condition number, dynamic model | Eigenvalues, fixed-point iteration, conditioning |
+
+## Out of scope
+
+The model cannot foresee structural changes never seen in the past data: China's slowdown in the 2010s, commodity price shocks (the 2014 oil price collapse), wars and sanctions, currency crises, the pandemic.
+
+## Data sources
+
+- OECD, Inter-Country Input-Output (ICIO) Tables, 2026 release: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
+- World Bank, World Development Indicators (NY.GDP.MKTP.CD/KD, NV.*.TOTL.CD, SP.POP.TOTL): https://data.worldbank.org
+
+The World Bank data is kept as it was on the download date; if re-downloaded, revisions may change the results slightly.

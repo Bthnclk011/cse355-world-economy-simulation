@@ -1,0 +1,42 @@
+=== 1) Nominal vs real (free run) ===
+  Nominal USD                        2010:  5/10 within 10%, mean 12.4% | 2012:  5/10 within 10%, mean 22.0% | 2015:  2/10 within 10%, mean 64.1% | 2019:  0/10 within 10%, mean 138.4%
+  Real                               2010: 10/10 within 10%, mean  3.6% | 2012: 10/10 within 10%, mean  4.8% | 2015:  8/10 within 10%, mean  8.5% | 2019:  7/10 within 10%, mean 12.6%
+
+=== 2) Naive benchmarks (real) ===
+  Our model: LS trend                2010: 10/10 within 10%, mean  3.6% | 2012: 10/10 within 10%, mean  4.8% | 2015:  8/10 within 10%, mean  8.5% | 2019:  7/10 within 10%, mean 12.6%
+  2009 value held                    2010:  9/10 within 10%, mean  5.4% | 2012:  5/10 within 10%, mean 12.9% | 2015:  3/10 within 10%, mean 21.5% | 2019:  0/10 within 10%, mean 30.7%
+  Last 5 years' growth               2010: 10/10 within 10%, mean  2.9% | 2012:  9/10 within 10%, mean  6.4% | 2015:  5/10 within 10%, mean 11.6% | 2019:  5/10 within 10%, mean 18.9%
+
+=== 3) Free run vs refitting every year (real) ===
+  Free run                           2010: 10/10 within 10%, mean  3.6% | 2012: 10/10 within 10%, mean  4.8% | 2015:  8/10 within 10%, mean  8.5% | 2019:  7/10 within 10%, mean 12.6%
+  Refit every year                   2010: 10/10 within 10%, mean  3.6% | 2012: 10/10 within 10%, mean  2.7% | 2015:  9/10 within 10%, mean  4.0% | 2019:  9/10 within 10%, mean  3.1%
+
+=== 4) Robustness: fit window (real) ===
+  2000–2009                          2010: 10/10 within 10%, mean  3.6% | 2012: 10/10 within 10%, mean  4.8% | 2015:  8/10 within 10%, mean  8.5% | 2019:  7/10 within 10%, mean 12.6%
+  2000–2008                          2010:  7/10 within 10%, mean  6.9% | 2012:  7/10 within 10%, mean  7.5% | 2015:  4/10 within 10%, mean 11.4% | 2019:  4/10 within 10%, mean 17.7%
+  2002–2009                          2010:  9/10 within 10%, mean  4.2% | 2012: 10/10 within 10%, mean  5.7% | 2015:  6/10 within 10%, mean 10.2% | 2019:  6/10 within 10%, mean 15.0%
+  2000–2009 weighted λ=0.8           2010: 10/10 within 10%, mean  2.6% | 2012: 10/10 within 10%, mean  4.2% | 2015:  8/10 within 10%, mean  7.9% | 2019:  6/10 within 10%, mean 12.9%
+
+=== 5) Per series (real, free run) ===
+  USA / Goods        2010:  +8% 2012:  +7% 2015:  +8% 2019:  +6%
+  USA / Services     2010:  +3% 2012:  +4% 2015:  +3% 2019:  +3%
+  EU / Goods         2010:  +5% 2012:  +5% 2015:  +4% 2019:  -1%
+  EU / Services      2010:  +4% 2012:  +7% 2015: +10% 2019:  +9%
+  China / Goods      2010:  +1% 2012:  +6% 2015: +28% 2019: +57%
+  China / Services   2010:  -0% 2012:  +3% 2015:  +4% 2019: +18%
+  Turkey / Goods     2010:  +3% 2012:  -6% 2015: -12% 2019:  -8%
+  Turkey / Services  2010:  +8% 2012:  +6% 2015:  +6% 2019:  +8%
+  RoW / Goods        2010:  +2% 2012:  +2% 2015:  +9% 2019: +13%
+  RoW / Services     2010:  +2% 2012:  +2% 2015:  -1% 2019:  +2%
+
+=== 6) Per series (nominal USD, free run) — exchange rate effect ===
+  USA / Goods        2010: +11% 2012: +11% 2015: +14% 2019: +16%
+  USA / Services     2010:  +5% 2012:  +7% 2015: +10% 2019: +12%
+  EU / Goods         2010: +29% 2012: +52% 2015:+113% 2019:+161%
+  EU / Services      2010: +27% 2012: +54% 2015:+125% 2019:+189%
+  China / Goods      2010:  -5% 2012:  -4% 2015: +34% 2019:+113%
+  China / Services   2010:  -6% 2012:  -7% 2015:  +9% 2019: +61%
+  Turkey / Goods     2010: +18% 2012: +34% 2015:+104% 2019:+309%
+  Turkey / Services  2010: +24% 2012: +50% 2015:+147% 2019:+381%
+  RoW / Goods        2010:  +0% 2012:  -0% 2015: +49% 2019: +80%
+  RoW / Services     2010:  -0% 2012:  -0% 2015: +36% 2019: +63%

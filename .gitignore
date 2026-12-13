@@ -1,0 +1,4 @@
+data/raw/icio/
+__pycache__/
+*.pyc
+.venv/
