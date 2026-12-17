@@ -1,0 +1,12 @@
+Figures:
+  figures/01_solver_convergence.png
+  figures/02_sor_omega.png
+  figures/03_run_time.png
+  figures/04_zigzag.png
+  figures/05_nominal_vs_real.png
+  figures/06_model_vs_reality.png
+  figures/07_error_per_series.png
+  figures/08_open_vs_closed.png
+  figures/09_dynamic_model.png
+  figures/10_outlier_countries.png
+  figures/11_derivative_step.png
