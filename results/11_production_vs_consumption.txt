@@ -1,18 +1,18 @@
 === Output forecast (10 series, real, free run) ===
-  Open model                   2010: mean   3.9%,  9/10 | 2012: mean   3.9%, 10/10 | 2015: mean   6.9%,  7/10 | 2019: mean  10.5%,  7/10
-  Closed model                 2010: mean   6.9%,  7/10 | 2012: mean   7.0%,  8/10 | 2015: mean  12.5%,  5/10 | 2019: mean  23.0%,  1/10
-  Average (open+closed)/2      2010: mean   5.3%,  8/10 | 2012: mean   5.3%,  9/10 | 2015: mean   9.1%,  6/10 | 2019: mean  16.6%,  4/10
+  Open model                   2010: mean   3.9%, 10/10 | 2012: mean   3.6%, 10/10 | 2015: mean   6.5%,  9/10 | 2019: mean  10.2%,  8/10
+  Closed model                 2010: mean   6.1%,  8/10 | 2012: mean   5.6%, 10/10 | 2015: mean  10.8%,  4/10 | 2019: mean  21.4%,  1/10
+  Average (open+closed)/2      2010: mean   5.0%,  9/10 | 2012: mean   4.2%, 10/10 | 2015: mean   8.4%,  7/10 | 2019: mean  15.6%,  4/10
 
 === Consumption forecast (5 blocs, real) ===
   Open: consumption trend      2010: mean   2.6%,  5/5 | 2012: mean   5.1%,  5/5 | 2015: mean   7.3%,  3/5 | 2019: mean   8.5%,  3/5
-  Closed: from inside the model 2010: mean   7.4%,  3/5 | 2012: mean   8.5%,  4/5 | 2015: mean  13.5%,  2/5 | 2019: mean  25.1%,  0/5
+  Closed: from inside the model 2010: mean   6.4%,  5/5 | 2012: mean   7.9%,  3/5 | 2015: mean  12.5%,  1/5 | 2019: mean  23.4%,  0/5
 
   2019 consumption error per bloc:
-    USA      open    +7%   closed   +13%
-    EU       open   +11%   closed   +31%
-    China    open   -17%   closed   +25%
-    Turkey   open    +1%   closed   +37%
-    RoW      open    +7%   closed   +19%
+    USA      open    +7%   closed   +15%
+    EU       open   +11%   closed   +24%
+    China    open   -17%   closed   +28%
+    Turkey   open    +1%   closed   +33%
+    RoW      open    +7%   closed   +17%
 
 === Error of the exogenous demand (investment+government+other) trend itself, 2019 ===
     USA      exogenous demand   +12%   consumption demand (by product)   +10%

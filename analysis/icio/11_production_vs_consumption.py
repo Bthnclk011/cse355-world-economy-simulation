@@ -4,8 +4,8 @@ import numpy as np
 
 sys.stdout.reconfigure(encoding="utf-8")
 ns = runpy.run_path(sys.argv[3], run_name="lib")  # 10_model_and_stability.py
-D, FAC, trend, closed_model, open_model, BLOCS = (ns[k] for k in
-    ["D", "FAC", "trend", "closed_model", "open_model", "BLOCS"])
+D, FAC, trend, closed_model, open_model, real_prices, BLOCS = (ns[k] for k in
+    ["D", "FAC", "trend", "closed_model", "open_model", "real_prices", "BLOCS"])
 bor = np.repeat(np.arange(5), 2)
 FIT = list(range(2000, 2010)); TY = [2010, 2012, 2015, 2019]
 
@@ -16,7 +16,8 @@ def hfce_bloc(y): return np.array([D[y]["F"][b, 0, :].sum() * bloc_fac(b, y) for
 
 
 res = {k: {} for k in ["open", "closed", "avg"]}; cons = {k: {} for k in ["open", "closed"]}
-M, _, _ = closed_model(2009); A, _ = open_model(2009)
+M_nom, _, cprop = closed_model(2009)
+M = real_prices(M_nom, 2009); A = real_prices(open_model(2009)[0], 2009)  # demand below is real
 for y in range(2010, 2020):
     tot = np.array([trend([fd(v, slice(None))[i] for v in FIT], FIT)(y) for i in range(10)])
     exo = np.array([trend([fd(v, slice(1, 6))[i] for v in FIT], FIT)(y) for i in range(10)])
@@ -26,7 +27,7 @@ for y in range(2010, 2020):
     res["open"][y], res["closed"][y], res["avg"][y] = xo/act-1, xc/act-1, (xo+xc)/2/act-1
     # consumption: open = trend of bloc consumption; closed = from inside the model (income x propensity)
     co = np.array([trend([hfce_bloc(v)[b] for v in FIT], FIT)(y) for b in range(5)])
-    cc = np.array([M[:10, 10 + b].sum() * z[10 + b] for b in range(5)])  # z is already real
+    cc = np.array([cprop[b] * z[10 + b] for b in range(5)])  # z is already real
     ac = hfce_bloc(y)
     cons["open"][y], cons["closed"][y] = co/ac-1, cc/ac-1
 

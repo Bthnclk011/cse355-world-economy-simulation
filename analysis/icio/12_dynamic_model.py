@@ -9,7 +9,7 @@ import numpy as np
 
 sys.stdout.reconfigure(encoding="utf-8")
 ns = runpy.run_path(sys.argv[3], run_name="lib")  # 10_model_and_stability.py
-D, FAC, open_model, LAB = ns["D"], ns["FAC"], ns["open_model"], ns["LAB"]
+D, FAC, open_model, real_prices, LAB = (ns[k] for k in ["D", "FAC", "open_model", "real_prices", "LAB"])
 
 
 def fit_ls(vals, yrs):  # ln v = a + b t, normal equations
@@ -25,7 +25,7 @@ def setup(fit_yrs, A_year):
     cf = np.array([fit_ls([f_real[v][i] for v in fit_yrs], fit_yrs) for i in range(10)])
     cx = np.array([fit_ls([x_real[v][i] for v in fit_yrs], fit_yrs) for i in range(10)])
     g = np.exp(cx[:, 1]) - 1
-    L = np.linalg.inv(np.eye(10) - open_model(A_year)[0])
+    L = np.linalg.inv(np.eye(10) - real_prices(open_model(A_year)[0], A_year))  # demand is real
     target = lambda y: L @ np.exp(cf[:, 0] + cf[:, 1] * (y - 2000))
     return g, target
 
@@ -77,18 +77,22 @@ for lab, fit_yrs, sim_start, sim_years, Ay in [
     print(f"  {lab}\n    Newton (numerical derivative): k = {kn:.3f} ({itn} iterations) | golden section: k = {kg:.3f} ({itg} iterations) | grid: k = {grid:.3f}")
     print(f"    error (sum of squared logs): k=0: {fun(0):.4f}, k=1: {fun(1):.4f}, k*={kn:.2f}: {fun(kn):.4f}")
 
-print("\n=== 2) Stability: zigzag and explosion vs k (deviation from a moving target, started 10% off) ===")
+print("\n=== 2) Stability: zigzag and explosion vs k (start 10% off and compare with the undisturbed run, 20 years) ===")
 g, tgt = setup(list(range(2000, 2010)), 2009)
-print(f"  Theory: the deviation is multiplied each year by (1−k)(1+g). Zigzag: k>1, explosion: k > 1+1/(1+g) ≈ {1+1/(1+g.mean()):.2f}")
-for k in [0.3, 0.7, 1.0, 1.3, 1.7, 1.9, 2.0, 2.2]:
-    x = x_real[2009] * 1.10
-    devs = []
-    for y in range(2010, 2030):
-        p = x * (1 + g); T = tgt(min(y, 2019)) * (1 + g) ** max(0, y - 2019)
-        x = p + k * (T - p); devs.append(np.sum(x - T) / np.sum(T))
-    flips = sum(1 for i in range(1, len(devs)) if devs[i] * devs[i - 1] < 0)
-    state = "blows up" if abs(devs[-1]) > abs(devs[0]) else "settles"
-    print(f"  k = {k:.1f}: initial deviation {100*devs[0]:+.1f}% → after 20 years {100*devs[-1]:+.2e}%, direction changes {flips}/19 → {state}")
+gi = int(np.argmax(g))
+print(f"  Theory: the deviation of series i is multiplied each year by (1−k)(1+g_i). Zigzag: k > 1. It grows in dollars when k > 1+1/(1+g_i);")
+print(f"  the fastest-growing series sets the limit: {LAB[gi]}, g = {100*g[gi]:.1f}%, k > {1+1/(1+g[gi]):.2f}")
+for k in [0.3, 0.7, 1.0, 1.3, 1.7, 1.85, 1.9, 2.0, 2.2]:
+    yrs = range(2010, 2030)
+    base, off = (simulate(k, 2009, yrs, g, tgt, x_real[2009] * s) for s in (1.0, 1.1))
+    dev = np.array([off[y] - base[y] for y in yrs])
+    rel = dev / np.array([tgt(y) for y in yrs])
+    flips = int((dev[1:] * dev[:-1] < 0).sum(0).max())
+    ratio = lambda v: np.max(np.abs(v[-1]) / np.abs(v[0])) if k != 1.0 else 0.0
+    ra, rr = ratio(dev), ratio(rel)
+    state = "settles" if ra < 1 else ("grows in dollars, shrinks relative to output" if rr < 1 else "blows up")
+    print(f"  k = {k:.2f}: worst series, deviation after 20 years vs first year: ×{ra:.2g} in dollars, ×{rr:.2g} relative to output; "
+          f"direction changes {flips}/19 → {state}")
 
 print("\n=== 3) Forecast 2010–2019 (trained on 2000–2009, started from 2009) ===")
 TY = [2010, 2012, 2015, 2019]
