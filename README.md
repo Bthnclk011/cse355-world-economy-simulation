@@ -2,7 +2,7 @@
 
 Term project for CSE 355 Numerical Analysis in Computer Engineering.
 
-We build a simple world economy model that learns from real data, settles into equilibrium every year and can be run forward in time. The central question: **in a simulation like this, where does the error come from, and how can it be kept under control?**
+We build a simple world economy model that learns from real data, settles into equilibrium every year and can be run forward in time. The central question: **in a simulation like this, where does the error come from, and how can it be kept under control?** 
 
 ## Model
 
