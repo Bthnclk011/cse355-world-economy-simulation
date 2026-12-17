@@ -143,9 +143,10 @@ if __name__ == "__main__":
     print("\n=== 4) Zigzag: when the adjustment step (ω) is too large ===")
     lam = np.linalg.eigvals(M); lmin = lam.real.min()
     print(f"  Closed model eigenvalues: largest {max(abs(lam)):.3f}, smallest real part {lmin:.3f}")
-    print(f"  Theory: the eigenvalues of x ← (1−ω)x + ω(Mx+e) are 1−ω+ωλ. \n"
-          f"    ω ≤ 1: the iteration matrix has no negative entries, so starting from zero every series rises steadily\n"
-          f"    ω > 1/(1−λ_min) = {1/(1-lmin):.2f}: an oscillating component exists, but is not visible while ω ≤ 1\n"
+    print(f"  Theory: the eigenvalues of x ← (1−ω)x + ω(Mx+e) are 1−ω+ωλ\n"
+          f"    ω < 1/(1−λ_min) = {1/(1-lmin):.2f}: no oscillating component, whatever the starting point\n"
+          f"    above it an oscillating component exists: a shock can cause zigzag. Starting from zero (as below), no series\n"
+          f"    zigzags up to ω = 1, because the iteration matrix has no negative entries\n"
           f"    ω > 2/(1−λ_min) = {2/(1-lmin):.2f}: explosion")
     for om in [0.5, 1.0, 1.1, 1.2, 1.3, 2/(1-lmin) + 0.05, 1.6, 1.9]:
         n, err, hist = relax_iter(M, e, omega=om, maxit=3000, keep=True)

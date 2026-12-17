@@ -19,9 +19,10 @@
 
 === 4) Zigzag: when the adjustment step (ω) is too large ===
   Closed model eigenvalues: largest 0.835, smallest real part -0.445
-  Theory: the eigenvalues of x ← (1−ω)x + ω(Mx+e) are 1−ω+ωλ. 
-    ω ≤ 1: the iteration matrix has no negative entries, so starting from zero every series rises steadily
-    ω > 1/(1−λ_min) = 0.69: an oscillating component exists, but is not visible while ω ≤ 1
+  Theory: the eigenvalues of x ← (1−ω)x + ω(Mx+e) are 1−ω+ωλ
+    ω < 1/(1−λ_min) = 0.69: no oscillating component, whatever the starting point
+    above it an oscillating component exists: a shock can cause zigzag. Starting from zero (as below), no series
+    zigzags up to ω = 1, because the iteration matrix has no negative entries
     ω > 2/(1−λ_min) = 1.38: explosion
   ω = 0.50: converged in 268 rounds, direction changes in the first 40 rounds: 0 of 15 series zigzag, at most 0 times
   ω = 1.00: converged in 128 rounds, direction changes in the first 40 rounds: 0 of 15 series zigzag, at most 0 times

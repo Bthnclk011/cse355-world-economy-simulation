@@ -20,7 +20,7 @@ We build a simple world economy model that learns from real data, settles into e
 |---|---|---|
 | Settling into equilibrium | Closed model ρ = 0.835, stable between 0.834 and 0.837 over 20 years. The theoretical number of rounds (128) matches the measurement exactly | `results/10_*` |
 | Explosion limit | If the propensity to consume rises by ~70%, ρ > 1 and there is no economic equilibrium | `results/10_*` |
-| Zigzag and explosion limits, static (ω) | No zigzag up to ω = 1; above that series can zigzag while still settling (at ω = 1.3, 13 of 15 do); explosion above ω = 1.38 | `results/10_*` |
+| Zigzag and explosion limits, static (ω) | Below ω = 0.69 no oscillation is possible. Above it a shock can cause zigzag that still dies out (starting from zero, none is seen up to ω = 1; at ω = 1.3, 13 of 15 series zigzag). Explosion above ω = 1.38 | `results/10_*` |
 | Zigzag and explosion limits, dynamic (k) | Zigzag above k = 1; deviations grow in dollars above k = 1.89 (set by the fastest-growing series, China/Goods) and also relative to output from about k = 2 | `results/12_*` |
 | Measurement error | Mean 2019 error is 137% in US dollars and 10% with real (deflated) data | `results/10_*` |
 | Forecast (open model) | Ten years ahead (2019): mean error 10.2%, 8 of 10 series within 10%. One year ahead, refitted every year: 3.4% in 2019. The two horizons are not comparable | `results/10_*` |
@@ -28,6 +28,10 @@ We build a simple world economy model that learns from real data, settles into e
 | Production structure | 2009 matrix + actual demand: 1.7–4.6% error over 10 years | `results/10_*` |
 | Consumption vs investment | Consumption is predictable (3–10% in 2019), investment is not (China +59%) | `results/11_*` |
 | Functional form | Exponential, quadratic, logistic and convergence forms compared; the simplest (exponential) is the most robust. The logistic parameters cannot be identified from the data (condition number → ∞) | `results/08_*` |
+| Solvers | Hand-written Gaussian elimination and LU match NumPy to about 1e-16. On the closed model: round by round 128 iterations, Jacobi 99, Gauss-Seidel 49, SOR 18, all as their spectral radius predicts | `results/13_*` |
+| Run time | Elimination grows like n³, the iterative methods like n². One LU factorisation serves all forecast years | `results/13_*` |
+| Conditioning | κ₁ = 3.0 (open) and 12.7 (closed): both well conditioned. A 1% error in demand changes total output by at most 1%; a 1% error in the coefficients by up to 0.9% (open) and 3.1% (closed) | `results/14_*` |
+| Numerical error | About 1e-16 for LU, against a 10% forecast error: negligible | `results/14_*` |
 | Outlier countries | Oil exporters (2014), Venezuela, Libya, Ukraine, Greece, Argentina… | `results/09_*` |
 
 Pretests (`analysis/pretests`) use World Bank data; the main tests (`analysis/icio`) use OECD ICIO data.
@@ -35,7 +39,7 @@ Pretests (`analysis/pretests`) use World Bank data; the main tests (`analysis/ic
 ## Repository layout
 
 ```
-run_all.py                  runs every analysis, writes the output to results/
+run_all.py                  runs every analysis, writes results/ and figures/
 data/
   download.py               downloads the raw data (ICIO ~520 MB, not in the repository)
   aggregate.py              aggregates the ICIO tables into 5 blocs x 2 sectors
@@ -46,8 +50,12 @@ data/
   processed/csv/            matrices and time series for the teams
 analysis/
   pretests/01–09            pretests with World Bank data
+  icio/solvers.py           hand-written Gauss, LU, Jacobi, Gauss-Seidel and SOR
   icio/10–12                model, stability, forecast and dynamic model with ICIO data
+  icio/13–14                solver comparison, conditioning and sensitivity
+  figures.py                draws the figures
 results/                    output of each analysis
+figures/                    figures for the report and slides
 ```
 
 ## Running
@@ -74,7 +82,7 @@ python run_all.py --aggregate
 | `demand_nominal.csv`, `output_nominal.csv` | Final demand and output, 2000–2019 (million current USD) |
 | `real_factor.csv` | Factors that convert to real prices (World Bank GDP deflator) |
 
-Gaussian elimination, LU, Jacobi, Gauss-Seidel, SOR and the power method are to be implemented by hand by the team; the NumPy solutions in these scripts serve only as a reference.
+Gaussian elimination, LU, Jacobi, Gauss-Seidel and SOR are written by hand in `analysis/icio/solvers.py`, the power method in `analysis/icio/10_model_and_stability.py`. `np.linalg` is used as a reference and in the forecast scripts.
 
 ## Team split
 
@@ -88,7 +96,7 @@ Each pair writes its own report section, slides and plots.
 
 ## Methods beyond the course
 
-- **SOR:** speeds up Gauss-Seidel with a relaxation factor ω (to be implemented).
+- **SOR:** speeds up Gauss-Seidel with a relaxation factor ω (`analysis/icio/solvers.py`).
 - **Golden-section search:** cross-checks Newton's method when calibrating k (`analysis/icio/12_dynamic_model.py`).
 - **Levenberg-Marquardt:** fits the logistic form, which cannot be linearised (`analysis/pretests/08_functional_form.py`).
 
@@ -103,7 +111,7 @@ Iterations on the 2009 matrices, starting from zero, until the relative error (2
 | Gauss-Seidel | 10 | 49 |
 | SOR, best ω (step 0.05) | 9 (ω = 1.05) | 18 (ω = 1.25) |
 
-Jacobi also divides by the diagonal `1 − a_ii`, so its speed is set by the spectral radius of its own iteration matrix, not by ρ(A). The same holds for Gauss-Seidel and SOR. Matrices this small are solved almost instantly, so compare run times on larger synthetic matrices.
+Jacobi also divides by the diagonal `1 − a_ii`, so its speed is set by the spectral radius of its own iteration matrix, not by ρ(A). The same holds for Gauss-Seidel and SOR. Matrices this small are solved almost instantly, so run times are compared on larger synthetic matrices. Measured times (`results/timing.csv`) differ per computer, and Jacobi looks faster than Gauss-Seidel there only because NumPy can update all unknowns at once.
 
 ## Out of scope
 

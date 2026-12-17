@@ -1,0 +1,38 @@
+=== 1) Correctness: relative error against np.linalg.solve ===
+  Open (10×10)           Gauss 2.0e-16 | LU 1.8e-16 | row swaps 0
+  Closed (15×15)         Gauss 9.8e-17 | LU 2.1e-16 | row swaps 0
+  Random dense (50×50)   Gauss 2.0e-15 | LU 2.3e-15 | row swaps 45
+  Zero pivot (2×2)       Gauss 0.0e+00 | LU 0.0e+00 | row swaps 1
+  The Leontief matrices need no row swaps: their diagonal dominates every column.
+
+=== 2) Convergence of the iterative methods (relative error < 1e-10) ===
+  Open (10×10): strictly diagonally dominant by columns: True, by rows: True
+    Round by round     ρ(T) = 0.611 |  45 iterations | theory log(tol)/log(ρ) ≈ 47
+    Jacobi             ρ(T) = 0.261 |  18 iterations | theory log(tol)/log(ρ) ≈ 17
+    Gauss-Seidel       ρ(T) = 0.077 |  10 iterations | theory log(tol)/log(ρ) ≈ 9
+    SOR (ω = 1.05)     ρ(T) = 0.054 |   9 iterations | theory log(tol)/log(ρ) ≈ 8
+  Closed (15×15): strictly diagonally dominant by columns: True, by rows: False
+    Round by round     ρ(T) = 0.835 | 128 iterations | theory log(tol)/log(ρ) ≈ 128
+    Jacobi             ρ(T) = 0.792 |  99 iterations | theory log(tol)/log(ρ) ≈ 99
+    Gauss-Seidel       ρ(T) = 0.626 |  49 iterations | theory log(tol)/log(ρ) ≈ 49
+    SOR (ω = 1.25)     ρ(T) = 0.301 |  18 iterations | theory log(tol)/log(ρ) ≈ 19
+
+=== 3) SOR: iterations for each ω (– = not converged in 5000) ===
+  Open (10×10): best ω = 1.05 with 9 iterations (Gauss-Seidel 10)
+    0.80:21 0.85:18 0.90:15 0.95:13 1.00:10 1.05:9 1.10:11 1.15:13 1.20:15 1.25:17 1.30:20 1.35:22 1.40:25 1.45:29 1.50:33 1.55:38 1.60:45 1.65:53 1.70:64 1.75:80 1.80:102 1.85:141 1.90:219 1.95:463
+  Closed (15×15): best ω = 1.25 with 18 iterations (Gauss-Seidel 49)
+    0.80:79 0.85:70 0.90:63 0.95:56 1.00:49 1.05:43 1.10:38 1.15:32 1.20:26 1.25:18 1.30:19 1.35:22 1.40:25 1.45:28 1.50:33 1.55:37 1.60:45 1.65:53 1.70:65 1.75:83 1.80:109 1.85:165 1.90:325 1.95:–
+
+=== 4) Run time on synthetic matrices (column sums 0.8, so ρ = 0.8; residual < 1e-10) ===
+  n =   50: Jacobi 102 and Gauss-Seidel 53 iterations | operations: elimination 8.3e+04, Jacobi 5.1e+05, Gauss-Seidel 2.6e+05
+  n =  100: Jacobi 103 and Gauss-Seidel 54 iterations | operations: elimination 6.7e+05, Jacobi 2.1e+06, Gauss-Seidel 1.1e+06
+  n =  200: Jacobi 103 and Gauss-Seidel 54 iterations | operations: elimination 5.3e+06, Jacobi 8.2e+06, Gauss-Seidel 4.3e+06
+  n =  400: Jacobi 103 and Gauss-Seidel 54 iterations | operations: elimination 4.3e+07, Jacobi 3.3e+07, Gauss-Seidel 1.7e+07
+  n =  800: Jacobi 103 and Gauss-Seidel 54 iterations | operations: elimination 3.4e+08, Jacobi 1.3e+08, Gauss-Seidel 6.9e+07
+  Elimination grows like n³. The iteration count does not grow with n, so the iterative methods grow like n².
+  Measured times: results/timing.csv (different on every computer)
+
+=== 5) One matrix, many demands: why LU pays off ===
+  n =   10, 10 forecast years with the same A: eliminating every year 6.7e+03 operations, one LU + 10 solves 2.7e+03 (2.5× fewer)
+  n =  100, 10 forecast years with the same A: eliminating every year 6.7e+06 operations, one LU + 10 solves 8.7e+05 (7.7× fewer)
+  n = 1000, 10 forecast years with the same A: eliminating every year 6.7e+09 operations, one LU + 10 solves 6.9e+08 (9.7× fewer)
