@@ -11,6 +11,7 @@ We build a simple world economy model that learns from real data, settles into e
 - **Structure:** Leontief input-output model, `(I − A) x = d`. The matrix A is computed from the OECD ICIO tables (10×10).
 - **Closed model:** households join the model (income → consumption → output loop), 15×15.
 - **Dynamic model:** output follows its own trend; each year a share `k` of the gap to the output that demand requires is closed.
+- **Units:** real forecasts use both demand and A in real prices. A is converted with `a_ij · f_i / f_j`, where `f` is each bloc's real/nominal factor. Goods and Services share one factor per bloc, which is a known limitation.
 - **Training:** 2000–2009. **Test:** 2010–2019.
 
 ## Results so far
@@ -19,10 +20,11 @@ We build a simple world economy model that learns from real data, settles into e
 |---|---|---|
 | Settling into equilibrium | Closed model ρ = 0.835, stable between 0.834 and 0.837 over 20 years. The theoretical number of rounds (128) matches the measurement exactly | `results/10_*` |
 | Explosion limit | If the propensity to consume rises by ~70%, ρ > 1 and there is no economic equilibrium | `results/10_*` |
-| Zigzag limit | Zigzag and explosion above ω > 1.38 (static) and k > 1.95 (dynamic), exactly as theory predicts | `results/10_*`, `results/12_*` |
-| Measurement error | Mean 2019 error is 137% in US dollars and 11% with real (deflated) data | `results/10_*` |
-| Forecast (open model) | 2019 mean error 10.5%, 7 of 10 series within 10%. One-year-ahead forecasts (refitted every year) have a 2.5% mean error in 2019 | `results/10_*` |
-| Dynamic model | k calibrated with Newton's method (k ≈ 0.40); 2.0% error in 2010, 11.2% in 2019 | `results/12_*` |
+| Zigzag and explosion limits, static (ω) | No zigzag up to ω = 1; above that series can zigzag while still settling (at ω = 1.3, 13 of 15 do); explosion above ω = 1.38 | `results/10_*` |
+| Zigzag and explosion limits, dynamic (k) | Zigzag above k = 1; deviations grow in dollars above k = 1.89 (set by the fastest-growing series, China/Goods) and also relative to output from about k = 2 | `results/12_*` |
+| Measurement error | Mean 2019 error is 137% in US dollars and 10% with real (deflated) data | `results/10_*` |
+| Forecast (open model) | Ten years ahead (2019): mean error 10.2%, 8 of 10 series within 10%. One year ahead, refitted every year: 3.4% in 2019. The two horizons are not comparable | `results/10_*` |
+| Dynamic model | k calibrated with Newton's method, but the data does not pin it down: 0.12 in-sample, 0.65 on the 2007–2009 validation window. With k = 0.65 it beats the open model in the short run (2010: 2.6% vs 3.9%) but not in the long run (2019: 10.5% vs 10.2%) | `results/12_*` |
 | Production structure | 2009 matrix + actual demand: 1.7–4.6% error over 10 years | `results/10_*` |
 | Consumption vs investment | Consumption is predictable (3–10% in 2019), investment is not (China +59%) | `results/11_*` |
 | Functional form | Exponential, quadratic, logistic and convergence forms compared; the simplest (exponential) is the most robust. The logistic parameters cannot be identified from the data (condition number → ∞) | `results/08_*` |

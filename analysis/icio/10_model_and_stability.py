@@ -76,6 +76,14 @@ def closed_model(y, scale=1.0):
     return M, e, C.sum(0)
 
 
+def real_prices(T, y):
+    """Coefficient matrix of year y in real prices: t_ij * f_i / f_j, with f the real/nominal factor of each row.
+    Needed whenever the matrix is combined with real demand, because the factor differs between blocs.
+    It is a similarity transform, so the eigenvalues (and ρ) do not change."""
+    f = FAC[y] if len(T) == 10 else np.concatenate([FAC[y], FAC[y][::2]])  # household rows use their bloc's factor
+    return f[:, None] * T / f
+
+
 def trend(series, yrs):
     t = np.array(yrs, float) - 2000; X = np.column_stack([np.ones_like(t), t])
     a, b = np.linalg.solve(X.T @ X, X.T @ np.log(series))
@@ -91,9 +99,12 @@ def forecast(kind, real, rolling=False):
         dem = np.array([trend([F(v)[i] for v in yrs], yrs)(y) for i in range(10)])
         if kind == "closed":
             Mb, _, _ = closed_model(base)
+            if real: Mb = real_prices(Mb, base)
             x = np.linalg.solve(np.eye(15) - Mb, np.concatenate([dem, np.zeros(5)]))[:10]
         else:
-            x = np.linalg.solve(np.eye(10) - open_model(base)[0], dem)
+            Ab = open_model(base)[0]
+            if real: Ab = real_prices(Ab, base)
+            x = np.linalg.solve(np.eye(10) - Ab, dem)
         actual = D[y]["OUT"] * (FAC[y] if real else 1)
         errs[y] = x / actual - 1
     return errs
@@ -107,6 +118,8 @@ if __name__ == "__main__":
     M, e, cprop = closed_model(2009)
     z = np.linalg.solve(np.eye(15) - M, e)
     print(f"  Closed model, output: max deviation {np.max(np.abs(z[:10]/D[2009]['OUT']-1)):.1e}")
+    xr = np.linalg.solve(np.eye(10) - real_prices(A, 2009), f * FAC[2009])
+    print(f"  Open model in real prices, output: max deviation {np.max(np.abs(xr/(D[2009]['OUT']*FAC[2009])-1)):.1e}")
     print("  Propensity to consume (household consumption / value added): " + ", ".join(f"{b} {c:.2f}" for b, c in zip(BLOCS, cprop)))
 
     print("\n=== 2) Settling into equilibrium: open vs closed model (2009) ===")
@@ -130,12 +143,15 @@ if __name__ == "__main__":
     print("\n=== 4) Zigzag: when the adjustment step (ω) is too large ===")
     lam = np.linalg.eigvals(M); lmin = lam.real.min()
     print(f"  Closed model eigenvalues: largest {max(abs(lam)):.3f}, smallest real part {lmin:.3f}")
-    print(f"  Theory: the eigenvalues of x ← (1−ω)x + ω(Mx+e) are 1−ω+ωλ. Zigzag/explosion limit ω < 2/(1−λ_min) = {2/(1-lmin):.2f}")
-    for om in [0.5, 1.0, 1.3, 1.6, 1.9, 2/(1-lmin) + 0.05]:
+    print(f"  Theory: the eigenvalues of x ← (1−ω)x + ω(Mx+e) are 1−ω+ωλ. \n"
+          f"    ω ≤ 1: the iteration matrix has no negative entries, so starting from zero every series rises steadily\n"
+          f"    ω > 1/(1−λ_min) = {1/(1-lmin):.2f}: an oscillating component exists, but is not visible while ω ≤ 1\n"
+          f"    ω > 2/(1−λ_min) = {2/(1-lmin):.2f}: explosion")
+    for om in [0.5, 1.0, 1.1, 1.2, 1.3, 2/(1-lmin) + 0.05, 1.6, 1.9]:
         n, err, hist = relax_iter(M, e, omega=om, maxit=3000, keep=True)
-        tot = [h[:10].sum() for h in hist[:12]]
-        flips = sum(1 for i in range(2, len(tot)) if (tot[i]-tot[i-1])*(tot[i-1]-tot[i-2]) < 0)
-        print(f"  ω = {om:.2f}: " + (f"converged in {n} rounds" if n else "blew up") + f", direction changes in the first 12 rounds (zigzag): {flips}")
+        steps = np.diff(np.array(hist[:40]), axis=0)
+        flips = (steps[1:] * steps[:-1] < 0).sum(0)  # per series: the total hides zigzags that cancel out
+        print(f"  ω = {om:.2f}: " + (f"converged in {n} rounds" if n else "blew up") + f", direction changes in the first 40 rounds: {np.sum(flips > 0)} of 15 series zigzag, at most {flips.max()} times")
 
     print("\n=== 5) How stable is the production structure? (A_2009 fixed, actual demand given) ===")
     A09 = open_model(2009)[0]

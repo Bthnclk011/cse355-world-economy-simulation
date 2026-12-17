@@ -1,6 +1,7 @@
 === 1) Validation (2009) ===
   Open model reproduces the table's output: max deviation 7.5e-05
   Closed model, output: max deviation 1.7e-04
+  Open model in real prices, output: max deviation 7.5e-05
   Propensity to consume (household consumption / value added): USA 0.65, EU 0.53, China 0.35, Turkey 0.62, RoW 0.57
 
 === 2) Settling into equilibrium: open vs closed model (2009) ===
@@ -18,13 +19,18 @@
 
 === 4) Zigzag: when the adjustment step (ω) is too large ===
   Closed model eigenvalues: largest 0.835, smallest real part -0.445
-  Theory: the eigenvalues of x ← (1−ω)x + ω(Mx+e) are 1−ω+ωλ. Zigzag/explosion limit ω < 2/(1−λ_min) = 1.38
-  ω = 0.50: converged in 268 rounds, direction changes in the first 12 rounds (zigzag): 0
-  ω = 1.00: converged in 128 rounds, direction changes in the first 12 rounds (zigzag): 0
-  ω = 1.30: converged in 153 rounds, direction changes in the first 12 rounds (zigzag): 0
-  ω = 1.60: blew up, direction changes in the first 12 rounds (zigzag): 9
-  ω = 1.90: blew up, direction changes in the first 12 rounds (zigzag): 9
-  ω = 1.43: blew up, direction changes in the first 12 rounds (zigzag): 7
+  Theory: the eigenvalues of x ← (1−ω)x + ω(Mx+e) are 1−ω+ωλ. 
+    ω ≤ 1: the iteration matrix has no negative entries, so starting from zero every series rises steadily
+    ω > 1/(1−λ_min) = 0.69: an oscillating component exists, but is not visible while ω ≤ 1
+    ω > 2/(1−λ_min) = 1.38: explosion
+  ω = 0.50: converged in 268 rounds, direction changes in the first 40 rounds: 0 of 15 series zigzag, at most 0 times
+  ω = 1.00: converged in 128 rounds, direction changes in the first 40 rounds: 0 of 15 series zigzag, at most 0 times
+  ω = 1.10: converged in 115 rounds, direction changes in the first 40 rounds: 0 of 15 series zigzag, at most 0 times
+  ω = 1.20: converged in 105 rounds, direction changes in the first 40 rounds: 0 of 15 series zigzag, at most 0 times
+  ω = 1.30: converged in 153 rounds, direction changes in the first 40 rounds: 13 of 15 series zigzag, at most 38 times
+  ω = 1.43: blew up, direction changes in the first 40 rounds: 15 of 15 series zigzag, at most 38 times
+  ω = 1.60: blew up, direction changes in the first 40 rounds: 15 of 15 series zigzag, at most 38 times
+  ω = 1.90: blew up, direction changes in the first 40 rounds: 15 of 15 series zigzag, at most 29 times
 
 === 5) How stable is the production structure? (A_2009 fixed, actual demand given) ===
   2010: mean |error| 1.7%, worst USA/Goods -3.5%
@@ -34,20 +40,20 @@
 
 === 6) Forecast 2010–2019: output (x), 10 series ===
   Open model, nominal USD                  2010: mean  11.6%,  6/10 | 2012: mean  21.1%,  5/10 | 2015: mean  62.1%,  2/10 | 2019: mean 137.3%,  0/10
-  Open model, real                         2010: mean   3.9%,  9/10 | 2012: mean   3.9%, 10/10 | 2015: mean   6.9%,  7/10 | 2019: mean  10.5%,  7/10
-  Open model, real, refit every year       2010: mean   3.9%,  9/10 | 2012: mean   3.0%, 10/10 | 2015: mean   2.0%, 10/10 | 2019: mean   2.5%, 10/10
+  Open model, real                         2010: mean   3.9%, 10/10 | 2012: mean   3.6%, 10/10 | 2015: mean   6.5%,  9/10 | 2019: mean  10.2%,  8/10
+  Open model, real, refit every year       2010: mean   3.9%, 10/10 | 2012: mean   2.3%, 10/10 | 2015: mean   2.1%, 10/10 | 2019: mean   3.4%, 10/10
   Closed model, nominal USD                2010: mean  12.8%,  5/10 | 2012: mean  23.0%,  4/10 | 2015: mean  69.5%,  1/10 | 2019: mean 159.9%,  0/10
-  Closed model, real                       2010: mean   6.9%,  7/10 | 2012: mean   7.0%,  8/10 | 2015: mean  12.5%,  5/10 | 2019: mean  23.0%,  1/10
-  Closed model, real, refit every year     2010: mean   6.9%,  7/10 | 2012: mean   3.7%, 10/10 | 2015: mean   2.5%, 10/10 | 2019: mean   2.2%, 10/10
+  Closed model, real                       2010: mean   6.1%,  8/10 | 2012: mean   5.6%, 10/10 | 2015: mean  10.8%,  4/10 | 2019: mean  21.4%,  1/10
+  Closed model, real, refit every year     2010: mean   6.1%,  8/10 | 2012: mean   2.6%, 10/10 | 2015: mean   2.3%, 10/10 | 2019: mean   2.3%, 10/10
 
   Closed model, real, free run, per series:
-    USA/Goods        2010:   +4% 2012:   -0% 2015:   +9% 2019:  +16%
-    USA/Services     2010:   +5% 2012:   +6% 2015:   +6% 2019:   +7%
-    EU/Goods         2010:  +11% 2012:  +13% 2015:  +25% 2019:  +30%
-    EU/Services      2010:   +9% 2012:  +13% 2015:  +18% 2019:  +19%
-    China/Goods      2010:   -0% 2012:   +2% 2015:  +14% 2019:  +62%
-    China/Services   2010:   -2% 2012:  -10% 2015:   -9% 2019:  +11%
-    Turkey/Goods     2010:  +15% 2012:   +7% 2015:   +6% 2019:  +19%
-    Turkey/Services  2010:  +15% 2012:   +8% 2015:  +16% 2019:  +27%
-    RoW/Goods        2010:   +3% 2012:   +5% 2015:  +13% 2019:  +21%
-    RoW/Services     2010:   +5% 2012:   +7% 2015:   +9% 2019:  +18%
+    USA/Goods        2010:   +6% 2012:   +1% 2015:  +10% 2019:  +17%
+    USA/Services     2010:   +6% 2012:   +7% 2015:   +8% 2019:   +8%
+    EU/Goods         2010:   +6% 2012:   +7% 2015:  +18% 2019:  +22%
+    EU/Services      2010:   +5% 2012:   +9% 2015:  +13% 2019:  +13%
+    China/Goods      2010:   +5% 2012:   +7% 2015:  +18% 2019:  +66%
+    China/Services   2010:   +3% 2012:   -6% 2015:   -6% 2019:  +14%
+    Turkey/Goods     2010:  +11% 2012:   +4% 2015:   +3% 2019:  +15%
+    Turkey/Services  2010:  +12% 2012:   +5% 2015:  +13% 2019:  +24%
+    RoW/Goods        2010:   +2% 2012:   +4% 2015:  +11% 2019:  +18%
+    RoW/Services     2010:   +4% 2012:   +6% 2015:   +8% 2019:  +16%
