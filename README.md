@@ -21,7 +21,7 @@ We build a simple world economy model that learns from real data, settles into e
 | Explosion limit | If the propensity to consume rises by ~70%, ρ > 1 and there is no economic equilibrium | `results/10_*` |
 | Zigzag limit | Zigzag and explosion above ω > 1.38 (static) and k > 1.95 (dynamic), exactly as theory predicts | `results/10_*`, `results/12_*` |
 | Measurement error | Mean 2019 error is 137% in US dollars and 11% with real (deflated) data | `results/10_*` |
-| Forecast (open model) | 2019 mean error 10.5%, 7 of 10 series within 10%; 2.5% when refitted every year | `results/10_*` |
+| Forecast (open model) | 2019 mean error 10.5%, 7 of 10 series within 10%. One-year-ahead forecasts (refitted every year) have a 2.5% mean error in 2019 | `results/10_*` |
 | Dynamic model | k calibrated with Newton's method (k ≈ 0.40); 2.0% error in 2010, 11.2% in 2019 | `results/12_*` |
 | Production structure | 2009 matrix + actual demand: 1.7–4.6% error over 10 years | `results/10_*` |
 | Consumption vs investment | Consumption is predictable (3–10% in 2019), investment is not (China +59%) | `results/11_*` |
@@ -72,15 +72,36 @@ python run_all.py --aggregate
 | `demand_nominal.csv`, `output_nominal.csv` | Final demand and output, 2000–2019 (million current USD) |
 | `real_factor.csv` | Factors that convert to real prices (World Bank GDP deflator) |
 
-Gaussian elimination, LU, Jacobi, Gauss-Seidel and the power method are to be implemented by hand by the team; the NumPy solutions in these scripts serve only as a reference.
+Gaussian elimination, LU, Jacobi, Gauss-Seidel, SOR and the power method are to be implemented by hand by the team; the NumPy solutions in these scripts serve only as a reference.
 
 ## Team split
 
 | Pair | Topic | Course topics |
 |---|---|---|
-| 1 | Data, model, forecast, outlier countries | Least squares, error analysis |
-| 2 | Solvers: Gaussian elimination, LU, Jacobi, Gauss-Seidel and their comparison | Linear systems, iterative methods |
-| 3 | Stability: ρ, explosion and zigzag limits, condition number, dynamic model | Eigenvalues, fixed-point iteration, conditioning |
+| 1 | Data, model, forecast, outlier countries; merging the report and slides | Least squares, error analysis |
+| 2 | Solvers: Gaussian elimination, LU, Jacobi, Gauss-Seidel and their comparison; condition number and sensitivity | Linear systems, iterative methods, conditioning |
+| 3 | Stability: ρ, explosion and zigzag limits, dynamic model; SOR on top of Gauss-Seidel | Eigenvalues, fixed-point iteration |
+
+Each pair writes its own report section, slides and plots.
+
+## Methods beyond the course
+
+- **SOR:** speeds up Gauss-Seidel with a relaxation factor ω (to be implemented).
+- **Golden-section search:** cross-checks Newton's method when calibrating k (`analysis/icio/12_dynamic_model.py`).
+- **Levenberg-Marquardt:** fits the logistic form, which cannot be linearised (`analysis/pretests/08_functional_form.py`).
+
+## Reference values for the solvers
+
+Iterations on the 2009 matrices, starting from zero, until the relative error (2-norm) against `np.linalg.solve` is below 1e-10:
+
+| Method | Open model (10×10) | Closed model (15×15) |
+|---|---|---|
+| Round by round, `x ← Ax + d` | 45 | 128 |
+| Jacobi | 18 | 99 |
+| Gauss-Seidel | 10 | 49 |
+| SOR, best ω (step 0.05) | 9 (ω = 1.05) | 18 (ω = 1.25) |
+
+Jacobi also divides by the diagonal `1 − a_ii`, so its speed is set by the spectral radius of its own iteration matrix, not by ρ(A). The same holds for Gauss-Seidel and SOR. Matrices this small are solved almost instantly, so compare run times on larger synthetic matrices.
 
 ## Out of scope
 
