@@ -14,9 +14,9 @@
     Turkey   open    +1%   closed   +33%
     RoW      open    +7%   closed   +17%
 
-=== Error of the exogenous demand (investment+government+other) trend itself, 2019 ===
-    USA      exogenous demand   +12%   consumption demand (by product)   +10%
-    EU       exogenous demand   +10%   consumption demand (by product)    +8%
-    China    exogenous demand   +59%   consumption demand (by product)    +3%
-    Turkey   exogenous demand   +36%   consumption demand (by product)    -5%
-    RoW      exogenous demand   +12%   consumption demand (by product)    +5%
+=== 2019 demand forecast errors by producing bloc (exogenous = all categories except household consumption) ===
+    USA      exogenous demand   +12%   household consumption   +10%   gross fixed capital formation  -5.0%
+    EU       exogenous demand   +10%   household consumption    +8%   gross fixed capital formation  +9.5%
+    China    exogenous demand   +59%   household consumption    +3%   gross fixed capital formation +79.6%
+    Turkey   exogenous demand   +36%   household consumption    -5%   gross fixed capital formation +60.6%
+    RoW      exogenous demand   +12%   household consumption    +5%   gross fixed capital formation  +8.4%

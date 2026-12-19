@@ -17,7 +17,7 @@
     Gauss-Seidel       ρ(T) = 0.626 |  49 iterations | theory log(tol)/log(ρ) ≈ 49
     SOR (ω = 1.25)     ρ(T) = 0.301 |  18 iterations | theory log(tol)/log(ρ) ≈ 19
 
-=== 3) SOR: iterations for each ω (– = not converged in 5000) ===
+=== 3) SOR: iterations for each ω (step 0.05, – = not converged in 5000) ===
   Open (10×10): best ω = 1.05 with 9 iterations (Gauss-Seidel 10)
     0.80:21 0.85:18 0.90:15 0.95:13 1.00:10 1.05:9 1.10:11 1.15:13 1.20:15 1.25:17 1.30:20 1.35:22 1.40:25 1.45:29 1.50:33 1.55:38 1.60:45 1.65:53 1.70:64 1.75:80 1.80:102 1.85:141 1.90:219 1.95:463
   Closed (15×15): best ω = 1.25 with 18 iterations (Gauss-Seidel 49)

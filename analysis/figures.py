@@ -62,24 +62,27 @@ print("Figures:")
 B = np.eye(15) - M; ref = np.linalg.solve(B, e); x = np.zeros(15); rr = []
 while not rr or rr[-1] > 1e-10:
     x = M @ x + e; rr.append(np.linalg.norm(x - ref) / np.linalg.norm(ref))
-w = cmp_["best_omega"](B, e, ref)[0]
+w, counts = cmp_["best_omega"](B, e, ref)
 fig, ax = plt.subplots(figsize=(8, 4.8))
 for lab, h, c in [("Round by round", rr, BLUE), ("Jacobi", s["jacobi"](B, e, ref=ref)[2], ORANGE),
                   ("Gauss-Seidel", s["gauss_seidel"](B, e, ref=ref)[2], AQUA), (f"SOR, ω = {w:.2f}", s["sor"](B, e, w, ref=ref)[2], YELLOW)]:
     ax.semilogy(range(1, len(h) + 1), h, color=c, label=lab)
     ax.plot(len(h), h[-1], "o", color=c, ms=8, mec="white", mew=1.5); ax.text(len(h) + 2, h[-1], str(len(h)), va="center")
 ax.set(xlabel="Iteration", ylabel="Relative error", xlim=(0, 138)); ax.legend(loc="upper right")
-save(fig, "01_solver_convergence.png", "SOR reaches equilibrium seven times faster than round by round", "Closed model (15×15), 2009. Number at the end: iterations to a relative error of 1e-10")
+save(fig, "01_solver_convergence.png", f"SOR takes {counts[w]} iterations versus {len(rr)} for round-by-round updates", "Closed model (15×15), 2009. Each dot marks the first relative error below 1e-10.")
 
 # 2 ---------- SOR tuning
-fig, ax = plt.subplots(figsize=(8, 4.8)); grid = np.round(np.arange(0.8, 1.851, 0.01), 2)
+fig, ax = plt.subplots(figsize=(8, 4.8))
 for lab, T, b, c in [("Closed model (15×15)", M, e, BLUE), ("Open model (10×10)", A, d, ORANGE)]:
-    Bq = np.eye(len(b)) - T; rf = np.linalg.solve(Bq, b); k = [s["sor"](Bq, b, q, ref=rf)[1] for q in grid]; j = int(np.argmin(k))
-    ax.plot(grid, k, color=c, label=lab); ax.plot(grid[j], k[j], "o", color=c, ms=8, mec="white", mew=1.5)
+    Bq = np.eye(len(b)) - T
+    best, counts = cmp_["best_omega"](Bq, b, np.linalg.solve(Bq, b))
+    grid = [q for q in counts if q <= 1.85]
+    ax.plot(grid, [counts[q] for q in grid], color=c, label=lab)
+    ax.plot(best, counts[best], "o", color=c, ms=8, mec="white", mew=1.5)
     up = c == BLUE
-    ax.annotate(f"{k[j]} at ω = {grid[j]:.2f}", (grid[j], k[j]), xytext=(0, 22) if up else (6, -15), textcoords="offset points", ha="center" if up else "left", fontsize=10)
+    ax.annotate(f"{counts[best]} at ω = {best:.2f}", (best, counts[best]), xytext=(0, 22) if up else (6, -15), textcoords="offset points", ha="center" if up else "left", fontsize=10)
 ref_line(ax, 1.0, "Gauss-Seidel (ω = 1)"); ax.set(xlabel="Relaxation factor ω", ylabel="Iterations to 1e-10", ylim=(-14, 180)); ax.set_yticks(range(0, 181, 40)); ax.legend(loc="upper center", bbox_to_anchor=(0.55, 0.9))
-save(fig, "02_sor_omega.png", "SOR helps the closed model a lot and the open model hardly at all", "Iterations needed for each relaxation factor, 2009 matrices")
+save(fig, "02_sor_omega.png", "SOR saves more iterations in the closed model", "2009 matrices. Tested ω from 0.80 to 1.95 in steps of 0.05. Plot shown through 1.85.")
 
 # 3 ---------- run time
 rows = list(csv.DictReader(open(ROOT / "results" / "timing.csv", encoding="utf-8"))); n = [int(r["n"]) for r in rows]

@@ -1,6 +1,6 @@
 """ICIO, 5 blocs x 2 sectors: open and closed Leontief models, stability and forecast tests.
 Hand-written tools: power method, round-by-round iteration with relaxation (damping / acceleration).
-np.linalg.solve is used only as a reference solution."""
+np.linalg.solve provides reference solutions and solves the forecast systems."""
 import sys, json, math
 import numpy as np
 
@@ -49,9 +49,13 @@ def relax_iter(M, e, omega=1.0, tol=1e-10, maxit=20000, x0=None, keep=False):
     Returns (rounds, error, history); rounds is None if it blew up, maxit if it did not converge."""
     x = np.zeros_like(e) if x0 is None else x0.copy(); hist = []
     ref = np.linalg.solve(np.eye(len(e)) - M, e)
+    scale = np.linalg.norm(ref)
+    if scale == 0:
+        if not np.any(x): return 0, 0.0, hist
+        scale = 1.0  # Use absolute error for a nonzero start and a zero solution.
     for k in range(maxit):
         x = (1 - omega) * x + omega * (M @ x + e)
-        err = np.linalg.norm(x - ref) / np.linalg.norm(ref)
+        err = np.linalg.norm(x - ref) / scale
         if keep: hist.append(x.copy())
         if err < tol: return k + 1, err, hist
         if not np.isfinite(err) or err > 1e6: return None, err, hist
@@ -128,7 +132,9 @@ if __name__ == "__main__":
         n, err, _ = relax_iter(Mx, ex)
         print(f"  {lab:22s} ρ = {rho:.4f} (power method, {it} iterations) | round-by-round iteration: {n} rounds to 1e-10 "
               f"| theory: log(1e-10)/log(ρ) ≈ {math.log(1e-10)/math.log(rho):.0f}")
-    print("  ρ over the years (closed): " + " ".join(f"{y}:{power_method(closed_model(y)[0])[0]:.3f}" for y in [2000, 2005, 2009, 2014, 2019]))
+    radii = {y: power_method(closed_model(y)[0])[0] for y in D}
+    print(f"  Closed model ρ, 2000–2019: min {min(radii.values()):.4f} ({min(radii, key=radii.get)}), "
+          f"max {max(radii.values()):.4f} ({max(radii, key=radii.get)})")
 
     print("\n=== 3) Explosion limit: raising the propensity to consume ===")
     for s in [1.0, 1.2, 1.4, 1.5, 1.6, 1.7]:
