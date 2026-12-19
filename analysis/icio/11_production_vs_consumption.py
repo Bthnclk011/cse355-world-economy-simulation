@@ -43,11 +43,16 @@ show("Open: consumption trend", cons["open"], 5); show("Closed: from inside the 
 print("\n  2019 consumption error per bloc:")
 for b in range(5):
     print(f"    {BLOCS[b]:8s} open {100*cons['open'][2019][b]:+5.0f}%   closed {100*cons['closed'][2019][b]:+5.0f}%")
-print("\n=== Error of the exogenous demand (investment+government+other) trend itself, 2019 ===")
+def demand_error(rows, categories):
+    predicted = sum(trend([fd(v, categories)[i] for v in FIT], FIT)(2019) for i in rows)
+    actual = fd(2019, categories)[rows].sum()
+    return 100 * (predicted / actual - 1)
+
+
+print("\n=== 2019 demand forecast errors by producing bloc (exogenous = all categories except household consumption) ===")
+gfcf = ns["FD"].index("GFCF")
 for b in range(5):
     rows = np.where(bor == b)[0]
-    pred = sum(trend([fd(v, slice(1, 6))[i] for v in FIT], FIT)(2019) for i in rows)
-    act = sum(fd(2019, slice(1, 6))[i] for i in rows)
-    predc = sum(trend([fd(v, slice(0, 1))[i] for v in FIT], FIT)(2019) for i in rows)
-    actc = sum(fd(2019, slice(0, 1))[i] for i in rows)
-    print(f"    {BLOCS[b]:8s} exogenous demand {100*(pred/act-1):+5.0f}%   consumption demand (by product) {100*(predc/actc-1):+5.0f}%")
+    print(f"    {BLOCS[b]:8s} exogenous demand {demand_error(rows, slice(1, None)):+5.0f}%"
+          f"   household consumption {demand_error(rows, slice(0, 1)):+5.0f}%"
+          f"   gross fixed capital formation {demand_error(rows, slice(gfcf, gfcf + 1)):+5.1f}%")

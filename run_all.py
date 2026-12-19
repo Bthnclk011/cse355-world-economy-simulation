@@ -40,3 +40,5 @@ if __name__ == "__main__":
         r = subprocess.run([sys.executable, "-I", str(script), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
         target.write_text(r.stdout + (("\n[ERROR]\n" + r.stderr) if r.returncode else ""), encoding="utf-8")
         print(f"{'OK   ' if r.returncode == 0 else 'ERROR'} {script.relative_to(ROOT)} -> {target.relative_to(ROOT)}")
+        if r.returncode:
+            sys.exit(f"Analysis failed. See {target} for details.")

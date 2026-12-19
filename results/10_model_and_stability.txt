@@ -7,7 +7,7 @@
 === 2) Settling into equilibrium: open vs closed model (2009) ===
   Open model (10×10)     ρ = 0.6112 (power method, 123 iterations) | round-by-round iteration: 45 rounds to 1e-10 | theory: log(1e-10)/log(ρ) ≈ 47
   Closed model (15×15)   ρ = 0.8353 (power method, 400 iterations) | round-by-round iteration: 128 rounds to 1e-10 | theory: log(1e-10)/log(ρ) ≈ 128
-  ρ over the years (closed): 2000:0.835 2005:0.834 2009:0.835 2014:0.837 2019:0.835
+  Closed model ρ, 2000–2019: min 0.8331 (2006), max 0.8371 (2017)
 
 === 3) Explosion limit: raising the propensity to consume ===
   consumption ×1.0 (mean propensity 0.55): ρ = 0.835 → settles in 128 rounds

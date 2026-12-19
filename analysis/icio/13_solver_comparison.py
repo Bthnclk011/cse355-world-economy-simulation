@@ -24,7 +24,7 @@ def rho(T): return np.max(np.abs(np.linalg.eigvals(T)))
 def best_omega(B, b, ref):
     grid = np.round(np.arange(0.8, 1.96, 0.05), 2)
     its = {w: sor(B, b, w, TOL, ref=ref)[1] for w in grid}
-    ok = {w: k for w, k in its.items() if k}
+    ok = {w: k for w, k in its.items() if k is not None}
     return min(ok, key=ok.get), its
 
 
@@ -67,12 +67,12 @@ if __name__ == "__main__":
             r = rho(Tm)
             print(f"    {name:18s} ρ(T) = {r:.3f} | {k:3d} iterations | theory log(tol)/log(ρ) ≈ {math.log(TOL)/math.log(r):.0f}")
 
-    print("\n=== 3) SOR: iterations for each ω (– = not converged in 5000) ===")
+    print("\n=== 3) SOR: iterations for each ω (step 0.05, – = not converged in 5000) ===")
     for lab, (T, b) in systems().items():
         B = np.eye(len(b)) - T
         w, its = best_omega(B, b, np.linalg.solve(B, b))
         print(f"  {lab}: best ω = {w:.2f} with {its[w]} iterations (Gauss-Seidel {its[1.0]})")
-        print("    " + " ".join(f"{q:.2f}:{k or '–'}" for q, k in its.items()))
+        print("    " + " ".join(f"{q:.2f}:{k if k is not None else '–'}" for q, k in its.items()))
 
     print("\n=== 4) Run time on synthetic matrices (column sums 0.8, so ρ = 0.8; residual < 1e-10) ===")
     rows = []

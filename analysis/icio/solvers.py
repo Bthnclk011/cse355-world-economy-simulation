@@ -67,10 +67,12 @@ def condition_number_1(A):
 # iterations is None if the method diverged or reached maxit.
 def _iterate(step, A, b, tol, maxit, ref):
     x = np.zeros(len(b)); hist = []
+    if not np.any(b):
+        return x, 0, hist  # The initial guess already solves Ax = 0.
+    scale = np.linalg.norm(b if ref is None else ref)
     for k in range(1, maxit + 1):
         x = step(x)
-        err = (np.linalg.norm(b - A @ x) / np.linalg.norm(b) if ref is None
-               else np.linalg.norm(x - ref) / np.linalg.norm(ref))
+        err = np.linalg.norm(b - A @ x if ref is None else x - ref) / scale
         hist.append(err)
         if err < tol: return x, k, hist
         if not err < 1e8: break

@@ -28,7 +28,8 @@ if __name__ == "__main__":
     ks = {y: (condition_number_1(np.eye(10) - open_model(y)[0]), condition_number_1(np.eye(15) - closed_model(y)[0])) for y in range(2000, 2020)}
     print("  2000–2019 range: " + ", ".join(f"{lab} {min(k[i] for k in ks.values()):.1f}–{max(k[i] for k in ks.values()):.1f}" for i, lab in enumerate(sys2)))
 
-    print("\n=== 2) 1% error in the data: how much does output change? (2000 random errors, 1-norm) ===")
+    print("\n=== 2) Sensitivity to ±1% changes (relative 1-norm of the full solution) ===")
+    print("  Random sign trials per model: 2000 for demand, 500 for coefficients. Closed solutions include household incomes.")
     for lab, (B, b) in sys2.items():
         F = lu(B); x = lu_solve(F, b); nz = b != 0; out = []; outA = []
         for _ in range(2000):
@@ -36,8 +37,12 @@ if __name__ == "__main__":
         T = np.eye(len(b)) - B
         for _ in range(500):
             outA.append(np.abs(lu_solve(lu(np.eye(len(b)) - T * (1 + 0.01 * rng.choice([-1, 1], T.shape))), b) - x).sum() / np.abs(x).sum())
-        print(f"  {lab:7s} ±1% on every demand: mean {100*np.mean(out):.2f}%, largest {100*max(out):.2f}% (theoretical bound κ·1% = {condition_number_1(B):.1f}%)"
-              f" | ±1% on every coefficient: mean {100*np.mean(outA):.2f}%, largest {100*max(outA):.2f}%")
+        print(f"  {lab:7s} demand: mean {100*np.mean(out):.2f}%, sample max {100*max(out):.2f}% (bound κ·1% = {condition_number_1(B):.1f}%)"
+              f" | coefficients: mean {100*np.mean(outA):.2f}%, sample max {100*max(outA):.2f}%")
+        raised = lu_solve(lu(np.eye(len(b)) - 1.01 * T), b)
+        change = np.linalg.norm(raised - x, 1) / np.linalg.norm(x, 1)
+        production = raised[:10].sum() / x[:10].sum() - 1
+        print(f"          All coefficients raised by 1% together: full solution {100*change:.2f}%, gross output {100*production:+.2f}%")
 
     print("\n=== 3) Sizes of the three errors (open model) ===")
     B, b = sys2["Open"]; ref = np.linalg.solve(B, b)

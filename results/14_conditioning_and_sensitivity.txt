@@ -3,9 +3,12 @@
   Closed  κ₁ = 12.7 (NumPy check 12.7)
   2000–2019 range: Open 2.7–3.3, Closed 12.6–13.1
 
-=== 2) 1% error in the data: how much does output change? (2000 random errors, 1-norm) ===
-  Open    ±1% on every demand: mean 0.79%, largest 1.00% (theoretical bound κ·1% = 3.0%) | ±1% on every coefficient: mean 0.57%, largest 0.87%
-  Closed  ±1% on every demand: mean 0.56%, largest 1.00% (theoretical bound κ·1% = 12.7%) | ±1% on every coefficient: mean 1.37%, largest 3.11%
+=== 2) Sensitivity to ±1% changes (relative 1-norm of the full solution) ===
+  Random sign trials per model: 2000 for demand, 500 for coefficients. Closed solutions include household incomes.
+  Open    demand: mean 0.79%, sample max 1.00% (bound κ·1% = 3.0%) | coefficients: mean 0.57%, sample max 0.87%
+          All coefficients raised by 1% together: full solution 1.05%, gross output +1.05%
+  Closed  demand: mean 0.56%, sample max 1.00% (bound κ·1% = 12.7%) | coefficients: mean 1.37%, sample max 3.11%
+          All coefficients raised by 1% together: full solution 5.25%, gross output +4.90%
 
 === 3) Sizes of the three errors (open model) ===
   Numerical: LU in double precision, relative residual 1.4e-16
