@@ -1,0 +1,5 @@
+demo/index.html, 182 KB
+  expected rounds: closed {'round': 128, 'jacobi': 99, 'gs': 49, 'sor': 18} at ω = 1.25 | open {'round': 45, 'jacobi': 18, 'gs': 10, 'sor': 9} at ω = 1.05
+  5 blocs, 2019 mean error: 137.3% in dollars, 10.2% in real prices
+  96 entities, 83 shown as countries; 2019 mean error of the 192 series 31.2%
+  country totals in 2019: TUR +3%, DEU -3%, USA +7%, CHN +31%, RUS +58%, GRC +78%, LVA +101%, BLR +112%, UKR +122%

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numerical Analysis of a World Economy Simulation</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #edf1f4; --panel: #ffffff; --ink: #14202c; --muted: #566472; --line: #cfd7de; --grid: #e4e9ed;
+  --blue: #257de0; --orange: #f47230; --aqua: #00b894; --yellow: #f2a600;
+  --head: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Segoe UI", sans-serif;
+  --body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--body); }
+header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center; min-height: 52px;
+  padding: 6px clamp(16px, 3vw, 44px); background: var(--ink); color: #fff; }
+header strong { font: 600 18px var(--head); margin-right: auto; }
+header a { color: #c8d4df; text-decoration: none; padding: 6px 2px; border-bottom: 2px solid transparent; }
+header a:hover, header a[aria-current] { color: #fff; border-color: var(--yellow); }
+section { max-width: 1560px; margin: 0 auto; padding: 30px clamp(16px, 3vw, 44px) 40px; }
+section + section { border-top: 1px solid var(--line); }
+h1, h2 { font: 600 clamp(28px, 2.9vw, 42px)/1.12 var(--head); letter-spacing: -.01em; margin: 0 0 8px; text-wrap: balance; }
+h3 { font: 600 19px/1.25 var(--head); margin: 0 0 2px; }
+p { margin: 0; max-width: 100ch; } .muted { color: var(--muted); } .small { font-size: 15px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; min-width: 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin: 18px 0; }
+button, select { font: inherit; color: inherit; background: #fff; border: 1px solid #9aa8b4; border-radius: 5px; padding: 8px 14px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--ink); }
+button.main { background: var(--ink); color: #fff; border-color: var(--ink); min-width: 124px; } button.main:hover { background: #2a3b4c; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+label { display: inline-flex; align-items: center; gap: 10px; }
+input[type=range] { accent-color: var(--ink); width: clamp(180px, 24vw, 380px); height: 28px; }
+output, .num { font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 9px 18px; } .seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+svg { display: block; width: 100%; } svg text { font: 14px var(--body); fill: var(--muted); font-variant-numeric: tabular-nums; } svg text.ink { fill: var(--ink); }
+.race { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; }
+.race > div:last-child { display: grid; gap: 16px; align-content: start; }
+#chart-race { height: clamp(320px, 56vh, 560px); } #chart-one { height: clamp(170px, 25vh, 270px); }
+table { border-collapse: collapse; width: 100%; } th { text-align: left; font-weight: 400; color: var(--muted); font-size: 15px; }
+th, td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--grid); } tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; padding-right: 0; padding-left: 12px; white-space: nowrap; }
+.key { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 9px; vertical-align: middle; }
+#verdict { min-height: 1.5em; } #verdict b { font-weight: 600; }
+.check { margin-top: 14px; } .check.bad { color: #b3261e; font-weight: 600; }
+.big { font: 600 clamp(64px, 9vw, 132px)/.95 var(--head); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.unit { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 3.4fr); gap: 26px; align-items: center; margin-top: 18px; }
+.blocs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; } .blocs svg { height: clamp(190px, 34vh, 320px); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 0; font-size: 15px; color: var(--muted); }
+.world { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(300px, 1fr); gap: 16px; }
+#map { height: auto; } #map path, #map circle { stroke: #fff; stroke-width: .5; } #map path, #map circle { vector-effect: non-scaling-stroke; } #map.near circle { r: 1.2px; } #map .has { cursor: pointer; }
+#map .has:hover { stroke: var(--ink); stroke-width: 1.2; } #map .sel { stroke: var(--ink); stroke-width: 1.8; }
+.scale { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 14.5px; color: var(--muted); }
+.scale i { display: inline-block; width: 20px; height: 13px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+#chart-country { height: clamp(180px, 28vh, 290px); margin-top: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; } .chips button { padding: 4px 10px; font-size: 15px; }
+#pick { width: 100%; margin-bottom: 12px; }
+details { margin-top: 14px; } summary { cursor: pointer; } .scroll { max-height: 420px; overflow: auto; margin-top: 10px; }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--ink); color: #fff; font-size: 14.5px; line-height: 1.4; padding: 7px 10px; border-radius: 5px; max-width: 280px; visibility: hidden; }
+@media (max-width: 1020px) { .race, .unit, .world { grid-template-columns: minmax(0, 1fr); } .blocs { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <strong>Numerical Analysis of a World Economy Simulation</strong>
+  <a href="#solve">Solve</a><a href="#measure">Measure</a><a href="#countries">Compare with reality</a>
+</header>
+<main>
+<section id="solve">
+  <h1>Four ways to reach the same equilibrium</h1>
+  <p class="muted">Each unknown is what one sector must produce so that every order in the world can be met. The closed model adds the income of households in five blocs. The solvers start from zero and improve the answer round by round, live in this page.</p>
+  <div class="bar">
+    <button class="main" id="run">Run</button>
+    <label>System <select id="system"><option value="closed">Closed model, 15 unknowns</option><option value="open">Open model, 10 unknowns</option></select></label>
+    <label for="omega">SOR step ω <output id="omega-v" class="num"></output></label>
+    <input type="range" id="omega" min="0.5" max="2.05" step="0.05" aria-describedby="verdict">
+    <button id="best"></button>
+  </div>
+  <div class="race">
+    <div class="panel"><h3>Distance from the exact solution</h3><p class="muted small">Relative error after each round. The race ends at 10⁻¹⁰.</p><svg id="chart-race" role="img" aria-label="Relative error of the four methods by round"></svg></div>
+    <div>
+      <div class="panel"><table><thead><tr><th>Method</th><th class="num">Error now</th><th class="num">Rounds needed</th></tr></thead><tbody id="standings"></tbody></table></div>
+      <div class="panel"><h3 id="one-title"></h3><p id="verdict" class="small" aria-live="polite"></p><svg id="chart-one" role="img" aria-label="Output of one sector as a share of its equilibrium, by round"></svg></div>
+    </div>
+  </div>
+  <p id="check" class="check small muted"></p>
+</section>
+
+<section id="measure">
+  <h2>Most of the error was in the unit, not in the model</h2>
+  <p class="muted">The model learns from 2000–2009 and forecasts 2010–2019. Method and years stay the same. Only the unit changes: real prices remove inflation and exchange rates.</p>
+  <div class="bar"><div class="seg" role="group" aria-label="Unit"><button data-unit="usd" aria-pressed="true">US dollars</button><button data-unit="real" aria-pressed="false">Real prices</button></div></div>
+  <div class="unit">
+    <div><div class="big" id="unit-err"></div><p class="muted">mean error ten years ahead, over 5 blocs and 2 sectors</p></div>
+    <div class="panel"><div class="blocs" id="blocs"></div>
+      <div class="legend"><span><i class="key" style="background:var(--blue)"></i>Actual output</span><span><i class="key" style="background:var(--orange)"></i>Forecast</span><span id="unit-note"></span></div></div>
+  </div>
+</section>
+
+<section id="countries">
+  <h2>Where the forecast held, and where the world changed</h2>
+  <p class="muted" id="map-lead"></p>
+  <div class="bar"><button class="main" id="play">Play years</button><label for="year">Year <output id="year-v" class="num"></output></label><input type="range" id="year" min="2010" max="2019" step="1" value="2019"><div class="seg" role="group" aria-label="Map area"><button data-view="world" aria-pressed="true">World</button><button data-view="europe" aria-pressed="false">Europe</button></div><span id="map-stat"></span></div>
+  <div class="world">
+    <div class="panel"><svg id="map" viewBox="0 0 1000 452" role="group" aria-label="World map of forecast errors. The list next to it offers the same countries."></svg><div class="scale" id="scale"></div></div>
+    <div class="panel"><select id="pick" aria-label="Country"></select>
+      <h3 id="c-name"></h3><p id="c-text" class="small"></p><svg id="chart-country" role="img" aria-label="Actual and forecast output of the selected country"></svg>
+      <div class="legend"><span><i class="key" style="background:var(--blue)"></i>Actual</span><span><i class="key" style="background:var(--orange)"></i>Forecast</span></div>
+      <p id="c-reason" class="small" style="margin-top:8px"></p>
+      <h3 style="margin-top:16px" id="far-title"></h3><div class="chips" id="far"></div></div>
+  </div>
+  <details><summary>All countries as a table</summary><div class="scroll panel"><table><thead><tr><th>Country</th><th class="num">Total output</th><th class="num">Goods</th><th class="num">Services</th></tr></thead><tbody id="all"></tbody></table></div></details>
+</section>
+</main>
+<div id="tip" role="status"></div>
+
+<script>
+/*SOLVERS*/
+</script>
+<script>
+const DATA = /*DATA*/null;
+const $ = q => document.querySelector(q), NS = "http://www.w3.org/2000/svg", still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const BLUE = css("--blue"), ORANGE = css("--orange"), AQUA = css("--aqua"), YELLOW = css("--yellow"), MUTED = css("--muted"), GRID = css("--grid"), INK = css("--ink");
+const pct = (v, d = 0) => (v > 0 && v.toFixed(d) != 0 ? "+" : v.toFixed(d) == 0 ? "" : "−") + Math.abs(v).toFixed(d) + "%";
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+/* ---------- small chart kit ---------- */
+function el(tag, attrs, parent, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  if (parent) parent.append(n);
+  return n;
+}
+let clipId = 0;
+function frame(svg, o) {
+  const w = svg.clientWidth || 300, h = svg.clientHeight || 200, m = Object.assign({ l: 50, r: 16, t: 12, b: 34 }, o.m);
+  const ty = o.log ? Math.log10 : v => v, y0 = ty(o.y[0]), y1 = ty(o.y[1]);
+  const X = v => m.l + (v - o.x[0]) / (o.x[1] - o.x[0]) * (w - m.l - m.r), Y = v => h - m.b - (ty(v) - y0) / (y1 - y0) * (h - m.t - m.b);
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.replaceChildren();
+  for (const v of o.yt) { el("line", { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v), stroke: GRID }, svg); el("text", { x: m.l - 8, y: Y(v) + 5, "text-anchor": "end" }, svg, o.fy(v)); }
+  for (const v of o.xt) el("text", { x: X(v), y: h - m.b + 20, "text-anchor": "middle" }, svg, v);
+  if (o.xl) el("text", { x: w - m.r, y: h - 1, "text-anchor": "end" }, svg, o.xl);
+  const id = "clip" + ++clipId, c = el("clipPath", { id }, svg); el("rect", { x: m.l, y: m.t, width: w - m.l - m.r, height: h - m.t - m.b }, c);
+  const plot = el("g", { "clip-path": `url(#${id})` }, svg);
+  return { svg, X, Y, w, h, m, plot, line: (pts, color) => pts.length && el("path", { d: "M" + pts.map(p => X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("L"), fill: "none", stroke: color, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, plot) };
+}
+const ticks = (max, n = 4) => { const r = max / n, p = 10 ** Math.floor(Math.log10(r)), s = [1, 2, 2.5, 5, 10].find(q => q * p >= r) * p, out = []; for (let v = 0; v <= max * 1.0001; v += s) out.push(+v.toPrecision(6)); return out; };
+const tip = $("#tip");
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.visibility = "visible";
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - r.width - 8) + "px"; tip.style.top = Math.max(8, ev.clientY - r.height - 12) + "px";
+}
+const hideTip = () => tip.style.visibility = "hidden";
+function crosshair(f, xs, html) {
+  const l = el("line", { y1: f.m.t, y2: f.h - f.m.b, stroke: MUTED, "stroke-width": 1, visibility: "hidden" }, f.svg);
+  f.svg.onpointermove = ev => {
+    const px = ev.clientX - f.svg.getBoundingClientRect().left, x = xs.reduce((a, b) => Math.abs(f.X(b) - px) < Math.abs(f.X(a) - px) ? b : a);
+    const text = html(x); if (!text) return;
+    l.setAttribute("x1", f.X(x)); l.setAttribute("x2", f.X(x)); l.setAttribute("visibility", "visible"); showTip(ev, text);
+  };
+  f.svg.onpointerleave = () => { l.setAttribute("visibility", "hidden"); hideTip(); };
+}
+
+/* ---------- 1) solver race ---------- */
+const TOL = 1e-10, METHODS = [["round", "Round by round", BLUE], ["jacobi", "Jacobi", ORANGE], ["gs", "Gauss-Seidel", AQUA], ["sor", "SOR", YELLOW]];
+const race = { system: "closed", omega: 1.25, now: 0, playing: false, runs: {} };
+const SHOW = { closed: 140, open: 50 }, ONE = "USA/Services";
+function solve(name, omega) {
+  const q = DATA.solver[name], s = solvers(q.T, q.b), go = f => iterate(f, q.b.length, q.ref, TOL, 5000, 140);
+  return { round: go(s.round), jacobi: go(s.jacobi), gs: go(s.gs), sor: go(s.sor(omega)) };
+}
+const sci = v => v >= 1e4 ? "off the scale" : v >= 0.01 ? (100 * v).toPrecision(3).replace(/\.0+$/, "") + "%" : v.toExponential(0).replace("e-", " × 10^-").replace(/\^(-\d+)/, (_, d) => [...d].map(c => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]).join(""));
+const label = k => k === "sor" ? `SOR, ω = ${race.omega.toFixed(2)}` : METHODS.find(m => m[0] === k)[1];
+function drawRace() {
+  const xm = SHOW[race.system], last = 1e-10, r = Math.floor(race.now), q = DATA.solver[race.system];
+  const f = frame($("#chart-race"), { x: [0, xm], y: [2e-11, 10], log: true, xt: ticks(xm, 5), yt: [1, 1e-2, 1e-4, 1e-6, 1e-8, 1e-10], fy: v => v === 1 ? "1" : "10" + [...String(Math.round(Math.log10(v)))].map(c => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]).join(""), xl: "Round", m: { l: 54, r: 30, b: 44 } });
+  const placed = [];
+  for (const [k, , color] of METHODS) {
+    const run = race.runs[k], n = Math.min(r, run.err.length, run.rounds || Infinity, xm);
+    f.line([[0, 1], ...run.err.slice(0, n).map((v, i) => [i + 1, Math.min(v, 1e6)])], color);
+    if (n && run.err[n - 1] < 10) el("circle", { cx: f.X(n), cy: f.Y(run.err[n - 1]), r: 5.5, fill: color, stroke: "#fff", "stroke-width": 2 }, f.svg);
+    if (run.rounds && n === run.rounds && placed.every(p => Math.abs(p - f.X(n)) > 30)) { placed.push(f.X(n)); el("text", { x: f.X(n) + 11, y: f.Y(run.err[n - 1]) + 6, class: "ink", style: "font-weight:600;font-size:16px" }, f.svg, n); }
+  }
+  crosshair(f, range(1, xm), x => `<b>Round ${x}</b><br>` + METHODS.map(([k]) => { const e = race.runs[k]; return `${label(k)}: ${e.rounds && x >= e.rounds ? "done" : sci(e.err[x - 1] ?? 1e9)}`; }).join("<br>"));
+  $("#standings").innerHTML = METHODS.map(([k, , color]) => {
+    const e = race.runs[k], done = e.rounds && r >= e.rounds, all = r >= xm;
+    return `<tr><td><i class="key" style="background:${color}"></i>${label(k)}</td><td class="num">${r ? sci(e.err[Math.min(r, e.rounds || Infinity, e.err.length) - 1]) : "100%"}</td><td class="num">${done || (all && e.rounds) ? `<b>${e.rounds}</b>` : all ? "never" : "…"}</td></tr>`;
+  }).join("");
+  const i = q.labels.indexOf(ONE), n1 = 40, g = frame($("#chart-one"), { x: [0, n1], y: [0, 200], xt: ticks(n1, 4), yt: [0, 100, 200], fy: v => v + "%", xl: "Round", m: { b: 40 } });
+  el("line", { x1: g.m.l, x2: g.w - g.m.r, y1: g.Y(100), y2: g.Y(100), stroke: MUTED, "stroke-width": 1.5, "stroke-dasharray": "6 4" }, g.svg); el("text", { x: g.w - g.m.r, y: g.Y(100) + 18, "text-anchor": "end" }, g.svg, "equilibrium");
+  const series = k => { const p = race.runs[k].path.slice(0, Math.min(r, n1)), v = p.map((a, j) => [j + 1, 100 * a[i] / q.ref[i]]); return [[0, 0], ...v, ...(p.length < Math.min(r, n1) && race.runs[k].rounds ? [[Math.min(r, n1), 100]] : [])]; };
+  g.line(series("gs"), AQUA); g.line(series("sor"), YELLOW);
+  crosshair(g, range(1, n1), x => `<b>Round ${x}</b><br>` + ["gs", "sor"].map(k => { const p = race.runs[k].path[x - 1]; return `${label(k)}: ${p ? Math.round(100 * p[i] / q.ref[i]).toLocaleString("en") + "%" : "100%"}`; }).join("<br>"));
+}
+function verdict() {
+  const s = race.runs.sor, gs = race.runs.gs.rounds, q = DATA.solver[race.system], i = q.labels.indexOf(ONE);
+  const over = Math.max(...s.path.slice(0, 40).map(a => 100 * a[i] / q.ref[i] - 100)), diff = s.rounds - gs;
+  $("#verdict").innerHTML = !s.rounds ? (s.last > 1 ? "<b>Blows up.</b> The corrections are so large that the error grows instead of shrinking." : "<b>Zigzags without settling</b> within 5,000 rounds.")
+    : `<b>${over > 5 ? "Overshoots and zigzags, then settles" : "Settles smoothly"}</b> in ${s.rounds} rounds${race.omega === 1 ? ". At ω = 1 SOR is Gauss-Seidel." : diff === 0 ? ", the same as Gauss-Seidel." : `, ${Math.abs(diff)} ${diff < 0 ? "fewer" : "more"} than Gauss-Seidel.`}`;
+}
+function resetRace(play) {
+  race.runs = solve(race.system, race.omega);
+  $("#omega-v").textContent = race.omega.toFixed(2); $("#omega").value = race.omega;
+  const b = DATA.solver[race.system].best; $("#best").textContent = `Fastest ω: ${b.toFixed(2)}`; $("#best").dataset.w = b;
+  $("#one-title").textContent = `${ONE}: output on the way to equilibrium`;
+  verdict(); race.now = play && !still ? 0 : SHOW[race.system]; race.playing = play && !still; $("#run").textContent = race.playing ? "Pause" : "Run again"; drawRace(); if (race.playing) { race.t = 0; requestAnimationFrame(tick); }
+}
+function tick(t) {
+  if (!race.playing) return;
+  if (race.t) race.now += Math.min(t - race.t, 60) / 1000 * (race.system === "closed" ? 20 : 8);
+  race.t = t;
+  if (race.now >= SHOW[race.system]) { race.now = SHOW[race.system]; race.playing = false; $("#run").textContent = "Run again"; }
+  drawRace(); if (race.playing) requestAnimationFrame(tick);
+}
+$("#run").onclick = () => {
+  if (race.playing) { race.playing = false; $("#run").textContent = "Continue"; }
+  else if (race.now > 0 && race.now < SHOW[race.system]) { race.playing = true; race.t = 0; $("#run").textContent = "Pause"; requestAnimationFrame(tick); }
+  else resetRace(true);
+};
+$("#omega").oninput = e => { race.omega = +(+e.target.value).toFixed(2); race.playing = false; resetRace(false); };
+$("#best").onclick = e => { race.omega = +e.target.dataset.w; resetRace(true); };
+$("#system").onchange = e => { race.system = e.target.value; race.omega = DATA.solver[race.system].best; resetRace(true); };
+(() => { // the page checks itself against the Python solvers
+  const out = [], bad = [];
+  for (const [name, q] of Object.entries(DATA.solver)) { const r = solve(name, q.best); for (const [k, n] of METHODS) (r[k].rounds === q.expect[k] ? out : bad).push(`${n}, ${name} model: ${r[k].rounds} here, ${q.expect[k]} in Python`); }
+  $("#check").textContent = bad.length ? "This page does not match the Python solvers. " + bad.join("; ") : "Checked on loading: all four methods need exactly as many rounds here as our Python solvers, on both systems.";
+  $("#check").classList.toggle("bad", bad.length > 0);
+})();
+
+/* ---------- 2) unit ---------- */
+const YEARS = range(2000, 2019), TEST = range(2010, 2019);
+let unit = "usd";
+$("#blocs").innerHTML = DATA.blocs.names.map((n, b) => `<div><h3>${n === "RoW" ? "Rest of world" : n}</h3><p class="small muted num" id="be${b}"></p><svg id="b${b}" role="img" aria-label="Actual and forecast output, ${n}"></svg></div>`).join("");
+function trend(svg, actual, forecast, unitText) {
+  const max = Math.max(...actual, ...forecast) * 1.05, t = ticks(max, 4), f = frame(svg, { x: [2000, 2019], y: [0, max], xt: [2000, 2009, 2019], yt: t, fy: v => v.toLocaleString("en"), m: { l: 12 + 8 * Math.max(...t.map(v => v.toLocaleString("en").length)), r: 18, b: 28 } });
+  el("rect", { x: f.X(2000), y: f.m.t, width: f.X(2009) - f.X(2000), height: f.h - f.m.t - f.m.b, fill: "#edf1f4", opacity: .75 }, f.plot);
+  f.line(actual.map((v, i) => [2000 + i, v]), BLUE); f.line(forecast.map((v, i) => [2010 + i, v]), ORANGE);
+  crosshair(f, YEARS, y => `<b>${y}</b><br>Actual ${actual[y - 2000].toLocaleString("en", { maximumSignificantDigits: 3 })}${y > 2009 ? `<br>Forecast ${forecast[y - 2010].toLocaleString("en", { maximumSignificantDigits: 3 })} (${pct(100 * (forecast[y - 2010] / actual[y - 2000] - 1))})` : ""}<br>${unitText}`);
+}
+function drawUnit() {
+  const q = DATA.blocs[unit];
+  $("#unit-err").textContent = q.error.at(-1).toFixed(0) + "%";
+  $("#unit-note").textContent = (unit === "usd" ? "Trillion current US dollars" : "Trillion US dollars at 2015 prices") + ". Shaded: years the model learned from.";
+  document.querySelectorAll("[data-unit]").forEach(b => b.setAttribute("aria-pressed", b.dataset.unit === unit));
+  DATA.blocs.names.forEach((_, b) => { trend($("#b" + b), q.actual[b], q.forecast[b], unit === "usd" ? "trillion US dollars" : "trillion US dollars, 2015 prices"); $("#be" + b).textContent = `${pct(100 * (q.forecast[b].at(-1) / q.actual[b].at(-1) - 1))} in 2019`; });
+}
+document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { unit = b.dataset.unit; drawUnit(); });
+
+/* ---------- 3) countries ---------- */
+const BINS = [[-Infinity, "#1757ac", "more than 50% too low"], [-50, "#4a97ea", "20–50% too low"], [-20, "#a9cef8", "10–20% too low"], [-10, "#d3d9de", "within 10%"], [10, "#f8b9ae", "10–20% too high"], [20, "#ec6d63", "20–50% too high"], [50, "#b3261e", "more than 50% too high"]];
+const color = v => BINS.findLast(b => v >= b[0])[1], C = Object.fromEntries(DATA.countries.map(c => [c.c, c]));
+const err = (c, y) => 100 * (c.forecast[y - 2010] / c.actual[y - 2000] - 1);
+let year = 2019, picked = "TUR", timer = null;
+const map = $("#map"), marks = {};
+{
+  const p = el("pattern", { id: "none", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("defs", {}, map));
+  el("rect", { width: 5, height: 5, fill: "#fff" }, p); el("line", { x1: 0, x2: 0, y1: 0, y2: 5, stroke: "#b9c4cd", "stroke-width": 2 }, p);
+  const add = (tag, at, c, n) => {
+    const s = el(tag, at, map); if (!C[c]) { s.setAttribute("fill", "url(#none)"); s.onpointermove = ev => showTip(ev, `<b>${n}</b><br>Only part of a regional total in the OECD table`); s.onpointerleave = hideTip; return; }
+    marks[c] = s; s.classList.add("has"); s.onclick = () => pick(c); s.onpointerleave = hideTip;
+    s.onpointermove = ev => showTip(ev, `<b>${C[c].n}</b><br>${year}: forecast ${describe(err(C[c], year))}`);
+  };
+  DATA.shapes.forEach(s => add("path", { d: s.d }, s.c, s.n)); DATA.dots.forEach(d => add("circle", { cx: d.x, cy: d.y, r: 4 }, d.c, C[d.c].n));
+}
+const describe = v => Math.abs(v) < .5 ? "almost exact" : `${Math.abs(v).toFixed(0)}% too ${v > 0 ? "high" : "low"}`;
+$("#scale").innerHTML = BINS.map(b => `<span><i style="background:${b[1]}"></i>${b[2]}</span>`).join("") + `<span><i style="background:repeating-linear-gradient(135deg,#b9c4cd 0 2px,#fff 2px 5px)"></i>only in a regional total</span>`;
+$("#pick").innerHTML = [...DATA.countries].sort((a, b) => a.n.localeCompare(b.n)).map(c => `<option value="${c.c}">${c.n}</option>`).join("");
+$("#map-lead").textContent = `The same model for ${DATA.countries.length} countries, in real prices. Single countries are harder than blocs, because their errors no longer cancel out: the mean error in 2019 is ${DATA.countryError.at(-1).toFixed(0)}%, against ${DATA.blocs.real.error.at(-1).toFixed(0)}% for the five blocs. Click a country.`;
+function drawMap() {
+  $("#year").value = year; $("#year-v").textContent = year;
+  for (const c in marks) { marks[c].setAttribute("fill", color(err(C[c], year))); marks[c].classList.toggle("sel", c === picked); }
+  if (marks[picked]) map.append(marks[picked]);
+  const e = DATA.countries.map(c => Math.abs(err(c, year)));
+  $("#map-stat").textContent = `${e.filter(v => v < 10).length} of ${e.length} countries within 10%`;
+  $("#far-title").textContent = `Furthest off in ${year}`;
+  $("#far").replaceChildren(...[...DATA.countries].sort((a, b) => Math.abs(err(b, year)) - Math.abs(err(a, year))).slice(0, 8).map(c => { const b = document.createElement("button"); b.textContent = `${c.n} ${pct(err(c, year))}`; b.onclick = () => pick(c.c); return b; }));
+  $("#all").innerHTML = [...DATA.countries].sort((a, b) => err(b, year) - err(a, year)).map(c => `<tr><td>${c.n}</td><td class="num">${pct(err(c, year), 1)}</td><td class="num">${pct(c.goods[year - 2010], 1)}</td><td class="num">${pct(c.services[year - 2010], 1)}</td></tr>`).join("");
+  const c = C[picked]; $("#pick").value = picked; $("#c-name").textContent = c.n;
+  $("#c-text").textContent = `${year}: forecast ${describe(err(c, year))}. Goods ${pct(c.goods[year - 2010])}, services ${pct(c.services[year - 2010])}.`;
+  const r = $("#c-reason"); r.replaceChildren();
+  if (c.reason) { r.append(c.reason.text + " "); const a = document.createElement("a"); a.href = c.reason.source; a.textContent = "Source"; r.append(a); }
+  trend($("#chart-country"), c.actual, c.forecast, "billion US dollars, 2015 prices");
+}
+function pick(c) { picked = c; drawMap(); }
+const VIEWS = { world: [0, 0, 1000, 452], europe: [408, 24, 214, 97] };
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
+  map.setAttribute("viewBox", VIEWS[b.dataset.view].join(" ")); map.classList.toggle("near", b.dataset.view === "europe"); $("#none").setAttribute("patternTransform", b.dataset.view === "europe" ? "scale(.24) rotate(45)" : "rotate(45)");
+  document.querySelectorAll("[data-view]").forEach(q => q.setAttribute("aria-pressed", q === b));
+});
+const stop = () => { clearInterval(timer); timer = null; $("#play").textContent = "Play years"; };
+$("#pick").onchange = e => pick(e.target.value);
+$("#year").oninput = e => { stop(); year = +e.target.value; drawMap(); };
+$("#play").onclick = () => { if (timer) return stop(); year = 2010; drawMap(); $("#play").textContent = "Pause"; timer = setInterval(() => { year++; drawMap(); if (year === 2019) stop(); }, 1000); };
+
+/* ---------- start ---------- */
+resetRace(true); drawUnit(); drawMap();
+let w = innerWidth; addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; drawRace(); drawUnit(); drawMap(); } });
+const seen = new IntersectionObserver(es => es.forEach(e => { const a = $(`header a[href="#${e.target.id}"]`); e.isIntersecting ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); }), { rootMargin: "-45% 0px -50% 0px" });
+document.querySelectorAll("section").forEach(s => seen.observe(s));
+</script>
+</body>
+</html>
