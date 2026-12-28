@@ -1,4 +1,4 @@
-"""Run every analysis, write its output to results/ and draw the figures in figures/.
+"""Run every analysis, write its output to results/ and draw the figures in figures/ and build demo/index.html.
 
 Usage:
     python run_all.py              # analyses only (aggregated data is already in the repository)
@@ -29,6 +29,7 @@ JOBS = [
     (IC / "13_solver_comparison.py", [AGG, WB / "wb_blocs", MODEL, ROOT / "results" / "timing.csv"]),
     (IC / "14_conditioning_and_sensitivity.py", [AGG, WB / "wb_blocs", MODEL]),
     (ROOT / "analysis" / "figures.py", []),
+    (ROOT / "demo" / "build_demo.py", [AGG, WB / "wb_blocs", MODEL, WB / "wb_all"]),
 ]
 
 if __name__ == "__main__":

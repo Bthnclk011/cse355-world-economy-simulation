@@ -45,10 +45,12 @@ run_all.py                  runs every analysis, writes results/ and figures/
 data/
   download.py               downloads the raw data (ICIO ~520 MB, not in the repository)
   aggregate.py              aggregates the ICIO tables into 5 blocs x 2 sectors
+  aggregate_countries.py    aggregates the ICIO tables to 96 countries and regions x 2 sectors, for the demo
   export_csv.py             exports the aggregated data as CSV for the teams
   raw/world_bank/           World Bank data (in the repository)
   raw/icio/                 OECD ICIO zip files (ignored by git)
   processed/icio_agg/       aggregated ICIO data, one file per year (in the repository)
+  processed/icio_countries.npz  country level data, 2000–2019 (in the repository)
   processed/csv/            matrices and time series for the teams
 analysis/
   pretests/01–09            pretests with World Bank data
@@ -58,6 +60,7 @@ analysis/
   figures.py                draws the figures
 results/                    output of each analysis
 figures/                    figures for the report and slides
+demo/index.html             interactive page for the presentation, one file, works without internet
 ```
 
 ## Running
@@ -76,6 +79,24 @@ The aggregated data is in the repository, so downloading ICIO is not needed. To 
 python data/download.py icio
 python run_all.py --aggregate
 ```
+
+## Interactive demo
+
+Open `demo/index.html` in a browser. It has three parts:
+
+1. **Solve:** round by round, Jacobi, Gauss-Seidel and SOR run live in the page. Move ω to see SOR speed up, zigzag and blow up.
+2. **Measure:** the same forecast in US dollars and in real prices.
+3. **Compare with reality:** a world map with the forecast error of 83 countries for 2010–2019.
+
+`demo/build_demo.py` builds the page from the analysis code and is part of `run_all.py`. Do not edit `index.html` by hand, change `template.html` instead. The page checks on loading that its solvers need the same number of rounds as the Python solvers, and `tests/test_demo.py` tests the same with Node.js if it is installed.
+
+To show why a country went off track, add it to `demo/reasons.json` with a source and run `run_all.py`:
+
+```
+{"GRC": {"text": "One sentence with the reason.", "source": "https://..."}}
+```
+
+The country forecast uses the same method as the 5-bloc open model. 14 of the 96 entities (13 regions and Taiwan) have no World Bank deflator of their own and share the factor of the rest of the world.
 
 ## Data for the teams (`data/processed/csv`)
 
@@ -128,5 +149,6 @@ The model cannot foresee structural changes never seen in the past data: China's
 
 - OECD, Inter-Country Input-Output (ICIO) Tables, 2026 release: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
 - World Bank, World Development Indicators (NY.GDP.MKTP.CD/KD, NV.*.TOTL.CD, SP.POP.TOTL): https://data.worldbank.org
+- Natural Earth, 1:110m country borders (public domain), with Crimea drawn as part of Ukraine: https://www.naturalearthdata.com
 
 The World Bank data is kept as it was on the download date; if re-downloaded, revisions may change the results slightly.
